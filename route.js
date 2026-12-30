@@ -106,7 +106,7 @@ const Route = (() => {
       cur = { a, p: x.p.slice(), m: x.m, n: x.n, nm: x.m, st, hw }; o.push(cur);
     }
     return o.map((s, i) => {
-      const n = s.n ? `「${s.n}」` : '', A = Math.abs(s.a), t = A > 150 ? '迴轉' : A > 38 ? (s.a > 0 ? '右轉' : '左轉') : A > 20 ? (s.a > 0 ? '靠右走' : '靠左走') : '直走';
+      const n = s.n ? `「${s.n.replace(/;/g, ' ')}」` : '', A = Math.abs(s.a), t = A > 150 ? '迴轉' : A > 38 ? (s.a > 0 ? '右轉' : '左轉') : A > 20 ? (s.a > 0 ? '靠右走' : '靠左走') : '直走';
       const x = s.st ? '走樓梯' : !i ? `往${COMP[Math.round(head(s.p) / 45) % 8]}${mode == 'walk' ? '走' : '出發'}${n ? '，沿著' + n : ''}` : s.hw && !o[i - 1].hw ? `${t}，上高速公路${n}` : !s.hw && o[i - 1].hw ? `下高速公路${n ? '，接' + n : ''}` : t + (n ? `，${t == '直走' ? '接' : '走'}${n}` : '');
       return { x, ic: s.st ? '階' : !i ? '↑' : A > 150 ? '↩' : A > 38 ? (s.a > 0 ? '→' : '←') : A > 20 ? (s.a > 0 ? '↗' : '↖') : '↑', m: s.m, p: s.p };
     });
@@ -142,15 +142,17 @@ const Route = (() => {
     const a = G.S.map((s, i) => [i, dist(ll, s.ll)]).filter(x => G.ps[x[0]].length).sort((x, y) => x[1] - y[1]).slice(0, 14), o = a.filter(x => x[1] < 1600).map(([i, d]) => [i, d * 1.3 / 75 + 1, 'walk', d]);
     if (a[0] && a[0][1] > 1400) for (const [i, d] of a.slice(0, 6)) if (d < 30000) o.push([i, 12 + d * 1.35 / 420, 'bus', d]); return o;
   }
-  function train(G, a, b, slow) { // slow：不搭新幹線
+  // slow：不搭新幹線。w：tp 每次上車多算幾分鐘（少轉乘）、ww 走路加權（少走路）、ban 已用過的路線（換一條線）、co 偏好的公司
+  function train(G, a, b, slow, w0 = {}) {
+    const { tp = 0, ww = 1, ban, co } = w0, mul = i => (ban?.has(i) ? 1.6 : 1) * (co && (op(G.L[i].n) == 'JR') != (co == 'JR') ? 1.5 : 1);
     if (!G.S.length) return null; const n = G.tn, D = new Float64Array(n + 1).fill(Infinity), P = new Int32Array(n + 1).fill(-1), H = heap(), W = new Array(n + 1), A = access(G, a), B = new Map(access(G, b).map(x => [x[0], x]));
-    const rel = (j, t, p, w) => { if (t < D[j] - 1e-9) { D[j] = t; P[j] = p; W[j] = w; H.push(t, j) } }; for (const x of A) rel(x[0], x[1] + (x[2] == 'bus' ? 8 : 0), -2, x);
+    const rel = (j, t, p, w) => { if (t < D[j] - 1e-9) { D[j] = t; P[j] = p; W[j] = w; H.push(t, j) } }; for (const x of A) rel(x[0], x[1] * (x[2] == 'walk' ? ww : 1) + (x[2] == 'bus' ? 8 : 0), -2, x);
     const seen = new Uint8Array(n + 1); let hit = false;
     while (H.n) {
       const j = H.pop(); if (seen[j]) continue; seen[j] = 1; const d = D[j]; if (j == n) { hit = true; break }
-      if (j < G.S.length) { const e = B.get(j); if (e && P[j] >= G.S.length) rel(n, d + e[1] + (e[2] == 'bus' ? 8 : 0), j, e); for (const [i, p] of G.ps[j]) { if (slow && G.L[i].k == 'shin') continue; const w = WAIT(G.L[i].k, G.id); rel(G.L[i].off + p, d + w + 4, j, w) } for (const [s, m] of G.tr[j]) if (P[j] >= G.S.length) rel(s, d + m * 1.3 / 75 + 2, j, 'tr'); continue }
-      const [i, p] = G.pos[j], l = G.L[i], s = l.s[p], L = l.s.length; rel(s, d + .5, j, 'off');
-      if (p + 1 < L) rel(j + 1, d + seg(l, l.m[p]), j, 1); if (p) rel(j - 1, d + seg(l, l.m[p - 1]), j, -1); if (l.lp && p == L - 1) rel(l.off, d + seg(l, l.m[p]), j, 1); if (l.lp && !p) rel(l.off + L - 1, d + seg(l, l.m[L - 1]), j, -1);
+      if (j < G.S.length) { const e = B.get(j); if (e && P[j] >= G.S.length) rel(n, d + e[1] * (e[2] == 'walk' ? ww : 1) + (e[2] == 'bus' ? 8 : 0), j, e); for (const [i, p] of G.ps[j]) { if (slow && G.L[i].k == 'shin') continue; const w = WAIT(G.L[i].k, G.id); rel(G.L[i].off + p, d + w + 4 + tp + (ban?.has(i) ? 6 : 0), j, w) } for (const [s, m] of G.tr[j]) if (P[j] >= G.S.length) rel(s, d + m * 1.3 / 75 * ww + 2, j, 'tr'); continue }
+      const [i, p] = G.pos[j], l = G.L[i], s = l.s[p], L = l.s.length, q0 = mul(i); rel(s, d + .5, j, 'off');
+      if (p + 1 < L) rel(j + 1, d + q0 * seg(l, l.m[p]), j, 1); if (p) rel(j - 1, d + q0 * seg(l, l.m[p - 1]), j, -1); if (l.lp && p == L - 1) rel(l.off, d + q0 * seg(l, l.m[p]), j, 1); if (l.lp && !p) rel(l.off + L - 1, d + q0 * seg(l, l.m[L - 1]), j, -1);
       for (const [q, r] of G.ps[s]) if (q != i && thru(l.n, G.L[q].n)) rel(G.L[q].off + r, d + .7, j, 'th');
     }
     if (!hit) return null; const seq = []; for (let j = n; j != -2 && j != -1; j = P[j]) seq.push(j); seq.reverse();
@@ -158,10 +160,10 @@ const Route = (() => {
     for (let q = 1; q < seq.length; q++) {
       const j = seq[q], p = seq[q - 1]; if (j == n) { const e = W[j]; legs.push({ k: e[2], a: nm(p), from: G.S[p].ll, b: '', min: e[1], m: e[3] * 1.3 }); break }
       if (j < G.S.length) { if (p < G.S.length) legs.push({ k: 'walk', tr: 1, a: nm(p), b: nm(j), from: G.S[p].ll, p: G.S[j].ll, min: Math.max(1, dist(G.S[p].ll, G.S[j].ll) * 1.3 / 75), m: dist(G.S[p].ll, G.S[j].ll) * 1.3 }); else { cur.b = nm(j); cur = null } continue }
-      const [i, x] = G.pos[j], l = G.L[i]; if (p < G.S.length) { cur = { k: 'rail', ln: [l.n], c: l.c, a: nm(p), stops: 0, wait: W[j], min: 0, m: 0, seg: [], pts: [], kd: l.k }; legs.push(cur); continue }
-      if (W[j] == 'th') { if (cur.ln.at(-1) != l.n) cur.ln.push(l.n); cur.min += .7; continue }
+      const [i, x] = G.pos[j], l = G.L[i]; if (p < G.S.length) { cur = { k: 'rail', ln: [l.n], li: [i], c: l.c, a: nm(p), la: G.S[p].ll, via: [], stops: 0, wait: W[j], min: 0, m: 0, seg: [], pts: [], kd: l.k }; legs.push(cur); continue }
+      if (W[j] == 'th') { if (cur.ln.at(-1) != l.n) cur.ln.push(l.n); cur.li.push(i); cur.min += .7; continue }
       const y = G.pos[p][1], fw = W[j] == 1, gi = fw ? y : x, m = l.m[gi], g = dec(l.g[gi]), pt = []; for (let u = 0; u < g.length; u += 2) pt.push([g[u] / 1e5, g[u + 1] / 1e5]); if (!fw) pt.reverse();
-      cur.pts.push(...pt); cur.stops++; cur.dir ||= nm(l.s[x]); cur.min += seg(l, m); cur.m += m; const o = op(l.n), z = cur.seg.at(-1); if (z && z[0] == o) { z[1] += m; if (l.k == 'shin') z[2] = (z[2] || 0) + m } else cur.seg.push([o, m, l.k == 'shin' ? m : 0]);
+      cur.pts.push(...pt); cur.stops++; cur.dir ||= nm(l.s[x]); cur.via.push(nm(l.s[x])); cur.lb = G.S[l.s[x]].ll; cur.to = l.lp || !['sub', 'tram', 'cable'].includes(l.k) ? '' : nm(fw ? l.s.at(-1) : l.s[0]); cur.min += seg(l, m); cur.m += m; const o = op(l.n), z = cur.seg.at(-1); if (z && z[0] == o) { z[1] += m; if (l.k == 'shin') z[2] = (z[2] || 0) + m } else cur.seg.push([o, m, l.k == 'shin' ? m : 0]);
     }
     const rl = legs.filter(l => l.k == 'rail' && l.stops); if (!rl.length) return null;
     // JR 一次搭超過 45 公里，多半會坐特急：時間縮短，另加特急費
@@ -175,20 +177,34 @@ const Route = (() => {
   const TAXI = { sapporo: [600, 1050, 272], sendai: [700, 1300, 275], tokyo: [500, 1000, 232], nagoya: [500, 910, 232], kanazawa: [700, 1220, 226], osaka: [600, 1200, 231], hiroshima: [800, 1450, 300], takamatsu: [800, 1500, 275], fukuoka: [600, 1100, 287], naha: [650, 1650, 350] };
   const taxi = (id, m, toll) => { const [y, a, b] = TAXI[id]; return y + Math.max(0, Math.ceil((m * 1.08 - a) / b)) * 100 + (toll > 1500 ? Math.round((250 + toll / 1000 * 27) / 10) * 10 : 0) };
   const walkLeg = (G, a, b, t) => { const r = road(G, 'walk', a, b); return r ? { m: r.m, min: Math.max(1, r.s / 60), pts: r.pts, st: steps(r, 'walk') } : { m: dist(a, b) * 1.3, min: Math.max(1, dist(a, b) * 1.3 / 75), pts: [a, b], st: [] } };
+  const wkm = new Map(), walkTo = (G, a, b) => { const k = G.id + a + b; if (!wkm.has(k)) wkm.set(k, walkLeg(G, a, b)); return wkm.get(k) };
+  const sig = legs => legs.filter(l => l.k == 'rail').map(l => l.ln[0] + l.a + '>' + l.b).join('|');
+  // 把找到的電車路線補上實際走路路線，算出總時間、票價、轉乘次數與走路時間；wk 是全程步行，走路反而快就不列
+  function made(G, a, b, tr, wk) {
+    const d = dist(a, b), bs = tr.legs.filter(l => l.k == 'bus'); if (bs.reduce((t, l) => t + l.m, 0) > d * .8 || bs.some(l => l.m > 20000)) return null;
+    let min = 0; const legs = tr.legs.map(l => {
+      if (l.k == 'walk') { const f = l.from || a, t = l.p || b; if (dist(f, t) < 25) return null; const w = walkTo(G, f, t); min += w.min; return { ...l, ...w } }
+      if (l.k == 'bus') { const f = l.from || a, t = l.p || b, r = road(G, 'car', f, t); min += l.min; return { ...l, pts: r ? r.pts : [f, t], sea: !r } }
+      min += l.min + l.wait; return l;
+    }).filter(Boolean); if (wk && min > wk.s / 60 * 1.25 && wk.s < 2700) return null;
+    const by = Math.round(tr.bus / 10) * 10; return { min: Math.round(min), y: tr.y + by, legs, sea: legs.some(l => l.sea), far: by > 0, sig: sig(tr.legs), xf: Math.max(0, tr.legs.filter(l => l.k == 'rail').length - 1), wm: Math.round(legs.reduce((t, l) => t + (l.k == 'walk' ? l.min : 0), 0)) };
+  }
+  // 其他電車路線：少轉乘、少走路、換一條線、換一家公司，去掉重複和明顯不划算的
+  function alts(G, a, b, os) {
+    const d = dist(a, b), o = []; if (d < 700 || !G.S.length) return o; const base = os.filter(x => x.k == 'rail' || x.k == 'shin'), wk = os.find(x => x.k == 'walk'), have = new Set(base.map(x => x.sig)), t0 = train(G, a, b, 0); if (!t0) return o;
+    const rl = t0.legs.filter(l => l.k == 'rail'), main = rl.slice().sort((x, y) => y.min - x.min)[0], every = new Set(rl.flatMap(l => l.li)), shin = rl.some(l => l.kd == 'shin');
+    const T = [{ tp: 14 }, { ww: 3 }, { ban: new Set(main.li) }, { ban: every }, { ban: every, tp: 10 }, { co: 'JR' }, { co: 'x' }, { co: 'x', ww: 2.5 }, { ban: new Set(main.li), ww: 2.5 }];
+    for (const w of T) for (const sl of shin ? [0, 1] : [0]) { const t = train(G, a, b, sl, w); if (!t || t.min > 300) continue; const s = sig(t.legs); if (have.has(s)) continue; have.add(s); const m = made(G, a, b, t, wk && { s: wk.min * 60 }); if (m) { const sh = t.legs.some(l => l.kd == 'shin'); o.push({ k: sh ? 'shin' : 'rail', n: sh ? '新幹線' : '電車', id: 'v:' + s, ...m }) } }
+    const all = [...base, ...o], fast = Math.min(...all.map(x => x.min)), worse = (x, y) => y != x && y.min <= x.min && y.y <= x.y && y.xf <= x.xf && y.wm <= x.wm && (y.min < x.min || y.y < x.y || y.xf < x.xf || y.wm < x.wm);
+    const lines = x => x.legs.filter(l => l.k == 'rail').map(l => l.ln[0]).join(), seen = new Set(base.map(lines)); return o.filter(x => x.min <= fast * 1.5 + 12 && (x.min <= fast * 1.2 + 6 || !all.some(y => worse(x, y)))).sort((x, y) => x.min + x.y / 18 + x.xf * 4 - (y.min + y.y / 18 + y.xf * 4)).filter(x => { const l = lines(x); if (seen.has(l)) return !all.some(y => y != x && lines(y) == l && y.min <= x.min + 2); seen.add(l); return true }).slice(0, 4);
+  }
   function plan(G, a, b) {
     const d = dist(a, b), o = []; if (d < 40) return o;
     const car = d < 90000 ? road(G, 'car', a, b) : null, wk = d < 9000 ? road(G, 'walk', a, b) : null, bk = d > 500 && d < 16000 ? road(G, 'bike', a, b) : null, tr = d > 700 ? train(G, a, b) : null, sh = tr?.legs.some(l => l.kd == 'shin'), t2 = sh ? train(G, a, b, 1) : null;
-    for (const [tr1, nm] of [[tr, sh ? '新幹線' : '電車'], [t2, '電車']]) {
-      const tr = tr1; if (!tr || tr1 == t2 && (t2.min > 300 || t2.y >= o[0]?.y)) continue; const bs = tr.legs.filter(l => l.k == 'bus'); if (bs.reduce((t, l) => t + l.m, 0) > d * .8 || bs.some(l => l.m > 20000)) continue;
-      let min = 0; const legs = tr.legs.map(l => {
-        if (l.k == 'walk') { const f = l.from || a, t = l.p || b; if (dist(f, t) < 25) return null; const w = walkLeg(G, f, t); min += w.min; return { ...l, ...w } }
-        if (l.k == 'bus') { const f = l.from || a, t = l.p || b, r = road(G, 'car', f, t); min += l.min; return { ...l, pts: r ? r.pts : [f, t], sea: !r } }
-        min += l.min + l.wait; return l;
-      }).filter(Boolean); const by = Math.round(tr.bus / 10) * 10; if (wk && min > wk.s / 60 * 1.25 && wk.s < 2700) continue; o.push({ k: nm == '新幹線' ? 'shin' : 'rail', n: nm, min: Math.round(min), y: tr.y + by, legs, sea: legs.some(l => l.sea), far: by > 0 });
-    }
+    for (const [t1, nm] of [[tr, sh ? '新幹線' : '電車'], [t2, '電車']]) { if (!t1 || t1 == t2 && (t2.min > 300 || t2.y >= o[0]?.y)) continue; const m = made(G, a, b, t1, wk); if (m) o.push({ k: nm == '新幹線' ? 'shin' : 'rail', n: nm, ...m }) }
     if (car && d > 1000 && d < 14000) {
       const st = p => G.B.map(s => [s, dist(p, s.ll)]).sort((x, y) => x[1] - y[1])[0], A = st(a), B = st(b);
-      if (A && B && A[1] < 450 && B[1] < 450 && dist(A[0].ll, B[0].ll) > 700) { const r = road(G, 'car', A[0].ll, B[0].ll), w1 = walkLeg(G, a, A[0].ll), w2 = walkLeg(G, B[0].ll, b); const mb = r ? r.m / 235 + 7 : 0; if (r && !(wk && w1.min + mb + w2.min > wk.s / 60)) { o.push({ k: 'bus', n: '公車', min: Math.round(w1.min + mb + w2.min), y: r.m < 8000 ? 230 : 230 + Math.round((r.m - 8000) / 1000 * 3) * 10, legs: [{ k: 'walk', a: '', b: A[0].n + '站牌', ...w1 }, { k: 'bus', city: 1, a: A[0].n, b: B[0].n, min: mb, m: r.m, pts: r.pts }, { k: 'walk', a: B[0].n + '站牌', b: '', ...w2 }] }) } }
+      if (A && B && A[1] < 450 && B[1] < 450 && dist(A[0].ll, B[0].ll) > 700) { const r = road(G, 'car', A[0].ll, B[0].ll), w1 = walkLeg(G, a, A[0].ll), w2 = walkLeg(G, B[0].ll, b); const mb = r ? r.m / 235 + 7 : 0; if (r && !(wk && w1.min + mb + w2.min > wk.s / 60)) { o.push({ k: 'bus', n: '公車', min: Math.round(w1.min + mb + w2.min), y: r.m < 8000 ? 230 : 230 + Math.round((r.m - 8000) / 1000 * 3) * 10, legs: [{ k: 'walk', a: '', b: A[0].n + '站牌', ...w1 }, { k: 'bus', city: 1, a: A[0].n, b: B[0].n, la: A[0].ll, lb: B[0].ll, min: mb, m: r.m, pts: r.pts }, { k: 'walk', a: B[0].n + '站牌', b: '', ...w2 }] }) } }
     }
     if (car && car.m > 500 && (d < 45000 || !o.length)) o.push({ k: 'car', n: '計程車', min: Math.max(2, Math.round(car.s / 60 + 1)), tot: taxi(G.id, car.m, car.toll), toll: car.toll > 1500, legs: [{ k: 'car', a: '', b: '', min: car.s / 60, m: car.m, pts: car.pts, st: steps(car, 'car') }] });
     if (bk && bk.s < 4500) { const m = Math.max(2, Math.round(bk.s / 60)); o.push({ k: 'bike', n: '單車', min: m, y: Math.ceil((m + 5) / 30) * 165, legs: [{ k: 'bike', a: '', b: '', min: m, m: bk.m, pts: bk.pts, st: steps(bk, 'bike') }] }) }
@@ -197,6 +213,7 @@ const Route = (() => {
   }
   return {
     dist, brg, fm, load(id, get) { return nets[id] ||= get(`nav/${id}.json`).then(r => build(id, r)).then(G => nets[id].G = G) }, ready: id => !!nets[id]?.G,
-    all(id, a, b) { const k = id + a + b; if (!memo.has(k)) memo.set(k, plan(nets[id].G, a, b)); return memo.get(k) }, has: (id, a, b) => memo.has(id + a + b), raw: id => nets[id]?.G
+    all(id, a, b) { const k = id + a + b; if (!memo.has(k)) memo.set(k, plan(nets[id].G, a, b)); return memo.get(k) },
+    more(id, a, b) { const k = 'm' + id + a + b; if (!memo.has(k)) memo.set(k, alts(nets[id].G, a, b, this.all(id, a, b))); return memo.get(k) }, hasMore: (id, a, b) => memo.has('m' + id + a + b), has: (id, a, b) => memo.has(id + a + b), raw: id => nets[id]?.G
   };
 })();
