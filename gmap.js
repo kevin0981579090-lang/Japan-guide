@@ -16,8 +16,8 @@ if (window.GKEY) (() => {
   const wipe = k => { D[k].forEach(x => x.setMap(null)); D[k] = [] };
   const line = (p, o) => new google.maps.Polyline({ map, path: p.map(L), clickable: false, ...o });
   const draw = {
-    pins() { wipe('pins'); const few = S.pins.length <= (innerWidth < 900 ? 7 : 14); D.pins = S.pins.map((p, i) => { const m = new google.maps.Marker({ map, position: L(p.ll), title: p.n || '', zIndex: p.sel ? 999 : 300 - i, icon: icon(`pin|${p.c || p.k}|${p.t ?? JMap.KIND[p.k][1]}|${p.sel ? 1 : ''}`), label: p.n && (few || p.sel) ? { text: p.n, className: 'gml', fontSize: '12.5px', fontWeight: '700', color: '#17333a' } : undefined }); m.addListener('click', () => cb.pick?.(p.id)); return m }) },
-    nb() { wipe('nb'); D.nb = S.nb.map(p => { const m = new google.maps.Marker({ map, position: L(p.ll), title: p.n, zIndex: 100, icon: icon('poi|' + (p.sn ? 'nc' : 'nb')) }); m.addListener('click', () => cb.pick?.(p.id)); return m }) },
+    pins() { wipe('pins'); D.pins = S.pins.map((p, i) => { const m = new google.maps.Marker({ map, position: L(p.ll), title: p.n || '', zIndex: p.sel ? 999 : 300 - i, icon: icon(`pin|${p.c || p.k}|${p.t ?? JMap.KIND[p.k][1]}|${p.sel ? 1 : ''}`) }); m.addListener('click', () => cb.pick?.(p.id)); return m }); names() },
+    nb() { wipe('nb'); D.nb = S.nb.map(p => { const m = new google.maps.Marker({ map, position: L(p.ll), title: p.n, zIndex: 100, icon: icon(p.i) }); m.addListener('click', () => cb.pick?.(p.id)); return m }); names() },
     ways() { wipe('ways'); D.ways = S.ways.map(w => line(w.p, { strokeColor: w.c, strokeOpacity: .75, strokeWeight: 4, zIndex: 5 })) },
     route() {
       wipe('route'); for (const w of S.route.filter(w => w.p.length > 1)) {
@@ -27,6 +27,16 @@ if (window.GKEY) (() => {
     },
     now() { wipe('now'); if (S.now?.length > 1) D.now = [line(S.now, { strokeColor: '#d0301c', strokeOpacity: .85, strokeWeight: 8, zIndex: 14 })] }
   };
+  // 店名：依目前縮放，會疊在一起的就先不寫，放大後才出現
+  function names() {
+    if (!live()) return; const z = map.getZoom() || 10, k = 256 * 2 ** z, box = [], xy = l => [(l[1] + 180) / 360 * k, (.5 - Math.asinh(Math.tan(l[0] * Math.PI / 180)) / 2 / Math.PI) * k];
+    for (const [s, d, dot] of [[S.pins, D.pins, 0], [S.nb, D.nb, 1]]) s.map((p, i) => [p, d[i]]).sort((a, b) => !!b[0].sel - !!a[0].sel).forEach(([p, m]) => {
+      if (!m) return; const [x, y] = xy(p.ll), w = Math.min(130, (p.n || '').length * 12.5) / 2 + 3, y0 = y + (dot ? 14 : 1), b = [x - w, y0, x + w, y0 + 17], ok = p.n && (!dot || z >= 15.5) && (p.sel || !box.some(c => b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1]));
+      if (ok) box.push(b); const t = ok ? p.n : ''; if ((m.getLabel()?.text || '') != t) m.setLabel(ok ? { text: p.n, className: 'gml', fontSize: dot ? '12px' : '12.5px', fontWeight: '700', color: '#17333a' } : null);
+    });
+  }
+  const oz = Object.getOwnPropertyDescriptor(JMap, 'zoom').get;
+  Object.defineProperty(JMap, 'zoom', { get: () => live() ? map.getZoom() - 1 : oz() });
   for (const k in draw) JMap[k] = a => { S[k] = a; J[k](a || (k == 'now' ? null : [])); if (live()) draw[k]() };
 
   // 本站地圖的縮放比 Google 小 1 級
@@ -66,6 +76,7 @@ if (window.GKEY) (() => {
     try {
       await google.maps.importLibrary('maps'); await google.maps.importLibrary('marker'); if (dead) return;
       map = new google.maps.Map($('gmap'), { center: { lat: 36, lng: 136.5 }, zoom: 5, minZoom: 4, colorScheme: JMap.isDark() ? 'DARK' : 'LIGHT', renderingType: 'VECTOR', gestureHandling: 'greedy', mapTypeControl: false, fullscreenControl: false, cameraControl: false, zoomControl: true, streetViewControl: true, clickableIcons: true, tiltInteractionEnabled: true, headingInteractionEnabled: true });
+      let lz = 0; map.addListener('idle', () => { if (!live() || Math.abs(map.getZoom() - lz) < .05) return; lz = map.getZoom(); cb.zoom?.(); names() });
       // 點 Google 地圖上的店家：用本站的卡片顯示，可以直接看路線
       map.addListener('click', e => { if (!e.placeId) return cb.pick?.(null); e.stop(); const l = [e.latLng.lat(), e.latLng.lng()]; spot(e.placeId, l) });
       face(); if (live()) { for (const k in draw) draw[k](); if (seen) JMap.fit(...seen) }
