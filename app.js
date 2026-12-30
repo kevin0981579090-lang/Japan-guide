@@ -283,12 +283,14 @@ async function dayWays(st, base = []) {
 
 let N = null;       // 目前打開的路線：a、b 起終點 id，k 走法，list 這一天的站，i 第幾段，st 導航步驟
 const regOf = ll => D.slice().sort((x, y) => km(ll, hotel(x).ll) - km(ll, hotel(y).ll))[0].id;
+// 車站、地圖上點的地點沒有固定區域：離另一端的據點 120 公里內就算同一區
+const rOf = (p, o) => p.c == 'x' && o.r != p.r && km(p.ll, hotel(reg(o.r)).ll) < 120 ? o.r : p.r;
 function openDir(a, b, k) {
   const d = mode == 'plan' ? days()[cd] : null, s = d ? stops(d) : R ? [hotel(R), ...R.days[day - 1].s, hotel(R)] : [], i = s.findIndex((p, j) => j && s[j - 1].id == a && p.id == b);
-  if ($('dlg').open) $('dlg').close(); endGo(); wayNo++; N = { a, b, k, list: s, i, r: P[b].c == 'x' ? P[a].r : P[b].r }; $('app').dataset.dir = 1; $('card').hidden = true; $('dir').hidden = false; drawDir(); requestAnimationFrame(() => dirMap(true));
+  if ($('dlg').open) $('dlg').close(); endGo(); wayNo++; const ra = rOf(P[a], P[b]), rb = rOf(P[b], P[a]); N = { a, b, k, list: s, i, r: rb, far: ra != rb && [ra, rb] }; $('dir').classList.remove('pk'); $('app').dataset.dir = 1; $('card').hidden = true; $('dir').hidden = false; drawDir(); requestAnimationFrame(() => dirMap(true));
 }
 function closeDir() { if (!N) return; endGo(); N = null; delete $('app').dataset.dir; $('dir').hidden = true; $('dir').innerHTML = ''; $('gme')?.remove(); JMap.route([]); requestAnimationFrame(() => drawMap()) }
-const cur = () => N && Route.ready(N.r) ? (os => os.find(o => o.k == N.k) || os.find(o => o.k == T.mv[N.a + '>' + N.b]?.k && mode == 'plan') || bestWay(os))(ways({ ...P[N.a], r: N.r }, P[N.b])) : null;
+const cur = () => N && !N.far && Route.ready(N.r) ? (os => os.find(o => o.k == N.k) || os.find(o => o.k == T.mv[N.a + '>' + N.b]?.k && mode == 'plan') || bestWay(os))(ways({ ...P[N.a], r: N.r }, P[N.b])) : null;
 function dirMap(fit) {
   if (!N) return; const a = P[N.a], b = P[N.b], o = cur(); JMap.nb([]); JMap.ways(o ? [] : [{ c: '#1a73e8', p: [a.ll, b.ll] }]); JMap.route(o ? shape(o) : []); JMap.pins([{ id: a.id, ll: a.ll, k: 'h', c: '#1a73e8', t: '起', n: nm(a) }, { id: b.id, ll: b.ll, k: 's', c: '#d0301c', t: '終', n: nm(b) }]);
   if (!fit) return; const w = innerWidth >= 900, h = $('mapbox').clientHeight; JMap.fit([a.ll, b.ll, ...(o ? o.legs.flatMap(l => l.pts || []) : [])], 16.5, w ? { top: 70, bottom: 50, left: 420, right: 90 } : { top: 40, bottom: $('dir').offsetHeight + 24, left: 30, right: 60 });
@@ -302,8 +304,10 @@ function legLine(l, i, a) {
   return `<li><b>${v}${to}</b><small>${Route.fm(l.m)}，約 ${t}</small>${l.st?.length ? `<details ${a.length == 1 ? 'open' : ''}><summary>逐步指引，${l.st.length} 步</summary><ol class="st">${l.st.map(s => `<li><i aria-hidden="true">${s.ic}</i><span>${E(s.x)}</span><small>${Route.fm(s.m)}</small></li>`).join('')}</ol></details>` : ''}</li>`;
 }
 async function drawDir() {
-  const n0 = N, a = P[N.a], b = P[N.b], r = reg(N.r), sel = (id, cur, l) => { const g = (t, x) => x.length ? `<optgroup label="${t}">${x.map(p => `<option value="${p.id}" ${p.id == cur ? 'selected' : ''}>${E(nm(p))}</option>`).join('')}</optgroup>` : '', A = [r.hotels, r.days.flatMap(d => d.s), r.food, r.shop], all = A.flat(); return `<label><span>${l}</span><select id="${id}">${navigator.geolocation ? `<option value="me" ${cur == 'me' ? 'selected' : ''}>我的位置</option>` : ''}${cur != 'me' && !all.some(p => p.id == cur) ? `<option value="${cur}" selected>${E(nm(P[cur]))}</option>` : ''}${g('飯店', A[0])}${g('景點', A[1])}${g('美食', A[2])}${g('購物', A[3])}</select></label>` };
-  const top = `<button class="x" data-act="dirx" aria-label="關閉路線">×</button><h2>路線</h2>${N.i > 0 ? `<div class="seg"><button data-seg="-1" ${N.i > 1 ? '' : 'disabled'} aria-label="上一段">‹</button><span>這一天的第 ${N.i} 段，共 ${N.list.length - 1} 段</span><button data-seg="1" ${N.i < N.list.length - 1 ? '' : 'disabled'} aria-label="下一段">›</button></div>` : ''}<div class="od"><div>${sel('d-a', N.a, '起點')}${sel('d-b', N.b, '終點')}</div><button data-act="swap" aria-label="起點終點對調">⇅</button></div>`;
+  if (N.pk) return drawPick();
+  const n0 = N, a = P[N.a], b = P[N.b], r = reg(N.r), sel = (k, l) => `<div class="odr"><span>${l}</span><button data-pk="${k}" aria-label="更改${l}，目前是${E(nm(P[N[k]]))}"><b>${E(nm(P[N[k]]))}</b><i aria-hidden="true">▾</i></button></div>`;
+  const top = `<button class="x" data-act="dirx" aria-label="關閉路線">×</button><h2>路線</h2>${N.i > 0 ? `<div class="seg"><button data-seg="-1" ${N.i > 1 ? '' : 'disabled'} aria-label="上一段">‹</button><span>這一天的第 ${N.i} 段，共 ${N.list.length - 1} 段</span><button data-seg="1" ${N.i < N.list.length - 1 ? '' : 'disabled'} aria-label="下一段">›</button></div>` : ''}<div class="od"><div>${sel('a', '起點')}${sel('b', '終點')}</div><button data-act="swap" aria-label="起點終點對調">⇅</button></div>`;
+  if (N.far) { $('dir').innerHTML = top + farBox(...N.far, a, b); return }
   if (!Route.ready(N.r)) { $('dir').innerHTML = top + '<p class="dim">載入這一區的街道與電車路線…</p>'; try { await roads(N.r) } catch (e) { console.error(e); if (N == n0) $('dir').innerHTML = top + `<p>路網載入失敗。</p>${link(gdir(a, b), '改用 Google 地圖', 'btn')}`; return } if (N != n0) return; dirMap(true) }
   const os = ways({ ...a, r: N.r }, b), o = cur(), y = $('dir').scrollTop, fast = os.length > 1 && Math.min(...os.map(o => o.min)), cheap = os.length > 1 && Math.min(...os.map(perY)), go = [...new Set([a, b].filter(p => p.c == 's').flatMap(p => reg(p.r).days[p.di].go.map(g => `${g.x}${g.y ? '，每人 ' + yen(g.y) : ''}`)))], on = mode == 'plan' && N.i > 0 && T.mv[N.a + '>' + N.b]?.k == o?.k;
   if (o) N.k = o.k;
@@ -312,6 +316,35 @@ async function drawDir() {
 <ol class="legs">${o.legs.map(legLine).join('')}</ol>${o.k == 'car' ? `<p class="dim">依這一區的公定費率估算，沒有算塞車、深夜加成${o.toll ? '，已含高速公路過路費的估計' : ''}。</p>` : o.k == 'bike' ? '<p class="dim">費用以共享單車每 30 分鐘約 ¥165 估算，各地不同，山區或小鎮可能租不到。</p>' : ''}` : km(a.ll, b.ll) < .06 ? '<p>兩個地方在同一棟或隔壁，不用移動。</p>' : `<p>這一段要搭船或長途巴士，街道與電車資料算不出來。</p><div class="acts">${link(gdir(a, b), '用 Google 地圖查班次', 'btn go1')}</div>`}
 ${go.length ? `<h3>行程裡查過的走法</h3><ul class="gox">${go.map(g => `<li>${E(g)}</li>`).join('')}</ul>` : ''}<p class="dim">時間與票價是估計，沒有即時班次、路況、施工與單行道資訊。出發前請點 Google 地圖確認。</p>`;
   $('dir').scrollTop = y;
+}
+// 起點和終點在不同區域：列出查過的城市間走法
+function farBox(ra, rb, a, b) {
+  const o = lks(ra, rb).o, fast = Math.min(...o.map(x => x.m)), cheap = Math.min(...o.map(x => x.y)), many = o.length > 1;
+  return `<h3>${city(ra)}到${city(rb)}</h3><ul class="farl">${o.map(x => `<li><b>${KT[x.k]}，${dur(x.m)}</b><b>每人 ${yen(x.y)}</b><small>${E(x.t)}${est(x.s)} ${link(x.u, '來源')}</small><span>${many && x.m == fast ? '<em>最快</em>' : ''}${many && x.y == cheap ? '<em>最省</em>' : ''}</span></li>`).join('')}</ul><div class="acts">${link(gdir(a, b), 'Google 地圖', 'btn go1')}${window.GKEY ? '<button data-act="gm">在這裡看 Google 路線與時刻</button>' : ''}</div><p class="dim">這兩個地方在不同區域，時間只算城市之間，飛機已含進出機場。到車站或機場的路，請把終點改成車站再查一次。</p>`;
+}
+
+/* ---------- 起點、終點的挑選清單 ---------- */
+const X = {}, STA = {}, PKC = [['s', '景點'], ['f', '美食'], ['b', '購物'], ['h', '飯店'], ['sta', '車站']]; let xn = 0;
+const newX = (n, ll, r) => { const id = 'x' + ++xn; X[id] = { id, n, j: n, c: 'x', ll, r: r || regOf(ll) }; return id };
+const addSta = st => { for (const r in st || {}) STA[r] = st[r].map(([n, y, x], i) => X[`sta:${r}:${i}`] = { id: `sta:${r}:${i}`, n: /[駅站]$/.test(n) ? n : n + '站', j: n, c: 'x', ll: [y, x], r }) };
+function openPick(k) { const p = P[N[k]], o = P[N[k == 'a' ? 'b' : 'a']]; $('gme')?.remove(); N.pk = { k, r: p.c == 'x' ? N.far ? p.r : N.r : p.r, c: p.c == 'x' ? p.id.startsWith('sta:') ? 'sta' : 's' : p.c, q: '', o }; drawPick(); if (innerWidth >= 900) $('pkq').focus() }
+function closePick() { N.pk = null; $('dir').classList.remove('pk'); drawDir() }
+function drawPick() {
+  const K = N.pk; $('dir').classList.add('pk'); $('dir').innerHTML = `<div class="pkh"><button class="x" data-act="pkx" aria-label="回到路線">×</button><h2>選${K.k == 'a' ? '起點' : '終點'}</h2><input id="pkq" type="search" placeholder="搜尋全部景點、店家、車站" aria-label="搜尋地點" autocomplete="off" value="${E(K.q)}"><div class="pkr"><select id="pkr" aria-label="區域">${D.map(r => `<option value="${r.id}" ${r.id == K.r ? 'selected' : ''}>${E(city(r))}</option>`).join('')}</select>${navigator.geolocation ? '<button data-pkid="me">我的位置</button>' : ''}</div><div class="pkc" id="pkc" role="group" aria-label="類別"></div></div><div id="pkl"></div>`; $('dir').scrollTop = 0; listPick();
+}
+const pkRow = (p, o, far) => { const d = km(p.ll, o.ll) * 1000, sub = far ? city(p.r) + (p.c == 'x' ? '車站' : KN[p.c]) : p.nb ? p.x : p.c == 's' || p.c == 'b' || p.c == 'f' ? p.j != nm(p) ? p.j : '' : ''; return `<button data-pkid="${p.id}" ${p.id == N[N.pk.k] ? 'aria-current="true"' : ''}><span>${E(nm(p))}${sub ? `<small>${E(sub)}</small>` : ''}</span>${p.id == o.id ? '' : `<small>${Route.fm(d)}</small>`}</button>` };
+function listPick() {
+  const K = N.pk, r = reg(K.r), o = K.o, by = (x, y) => km(x.ll, o.ll) - km(y.ll, o.ll), q = K.q.trim().toLowerCase();
+  const L = { s: r.days.flatMap(d => d.s), f: [...r.food, ...(NBR[K.r] || []).slice().sort(by)], b: r.shop, h: r.hotels, sta: (STA[K.r] || []).slice().sort(by) };
+  $('pkc').hidden = !!q; $('pkc').innerHTML = PKC.map(([c, n]) => `<button data-pkc="${c}" aria-pressed="${c == K.c}">${n}<small>${L[c].length}</small></button>`).join('');
+  if (!q) return void ($('pkl').innerHTML = L[K.c].map(p => pkRow(p, o)).join(''));
+  const ns = p => [p.n, p.name, p.j, p.ja].map(x => (x || '').toLowerCase()), m = p => ns(p).some(x => x.includes(q)), rk = p => ns(p).includes(q) ? 0 : ns(p).some(x => x.startsWith(q)) ? 1 : 2, a = [...Object.values(P).filter(p => p.c != 'x' && m(p)), ...Object.values(STA).flat().filter(m)].sort((x, y) => (y.r == K.r) - (x.r == K.r) || rk(x) - rk(y) || !!x.nb - !!y.nb || by(x, y)).slice(0, 60);
+  K.hit = a.length < 60 ? JMap.search(q).filter(h => h.l != 'sta' && !a.some(p => p.n == h.n)).sort(by).slice(0, 30) : [];
+  $('pkl').innerHTML = (a.map(p => pkRow(p, o, 1)).join('') + K.hit.map((h, i) => `<button data-pkid="hit:${i}"><span>${E(h.n)}<small>地圖上的店家</small></span><small>${Route.fm(km(h.ll, o.ll) * 1000)}</small></button>`).join('') || '<p class="dim">清單裡找不到，換個關鍵字試試。</p>') + (window.GM?.on ? `<button data-pkg="1" class="pkg"><span>在 Google 找「${E(K.q.trim())}」<small>${E(city(r))}一帶的所有店家與地點</small></span></button><div id="pkgo"></div>` : '');
+}
+function setPick(id) {
+  const K = N.pk, a = K.k == 'a', o = a ? N.b : N.a; N.pk = null; $('dir').classList.remove('pk'); if (id == 'me') { drawDir(); return locate(K.k) }
+  if (id.startsWith('hit:')) { const h = K.hit[+id.slice(4)]; id = newX(h.n, h.ll) } P[id] ||= X[id]; id == o ? openDir(N.b, N.a) : openDir(a ? id : N.a, a ? N.b : id);
 }
 // 導航步驟：把每一段攤平，電車與公車各算一步
 function flat(o) {
@@ -464,14 +497,15 @@ const keep = f => { const t = $$('.tabs')[0], y = t.getBoundingClientRect().top,
 const ACT = {
   best() { snap(); T.man = 0; T.reg = bestOrder(T.reg); T.fx = {}; refit(); cd = 0; commit(); toast('已改成建議順序', 1) }, all() { snap(); days().forEach(arrange); commit(); toast('每一天都重排好了', 1) },
   clear() { snap(); T = { ...blank(), start: T.start }; cd = 0; commit(); toast('已清空行程', 1) }, undo() { if (undo) { T = JSON.parse(undo); undo = null; cd = Math.min(cd, Math.max(0, days().length - 1)); $('toast').hidden = true; commit() } },
-  dirx: closeDir, swap() { openDir(N.b, N.a, N.k) }, start: startGo, prev() { step(N.s - 1) }, next() { step(N.s + 1) }, gps, voice() { N.voice = !N.voice; step(N.s) }, endgo() { endGo(); $('dir').hidden = false; dirMap(true) },
+  dirx: closeDir, pkx: closePick, swap() { openDir(N.b, N.a, N.k) }, start: startGo, prev() { step(N.s - 1) }, next() { step(N.s + 1) }, gps, voice() { N.voice = !N.voice; step(N.s) }, endgo() { endGo(); $('dir').hidden = false; dirMap(true) },
   use() { const o = cur(), k = N.a + '>' + N.b; snap(); if (T.mv[k]?.k == o.k) delete T.mv[k]; else T.mv[k] = { k: o.k, min: o.min, ...(o.k == 'car' ? { tot: o.tot } : { y: o.y }) }; const on = !!T.mv[k]; commit(false); drawDir(); toast(on ? `這段改成${o.n}，花費已更新` : '已改回原本的估計', 1) },
-  gm() { const f = $('gme'); if (f) return f.remove(); const x = document.createElement('iframe'); x.id = 'gme'; x.title = 'Google 地圖路線'; x.allowFullscreen = true; x.referrerPolicy = 'strict-origin-when-cross-origin'; x.src = `https://www.google.com/maps/embed/v1/directions?key=${encodeURIComponent(window.GKEY)}&origin=${encodeURIComponent(q1(P[N.a]))}&destination=${encodeURIComponent(q1(P[N.b]))}&mode=${GM[N.k]}&language=zh-TW`; $('mapbox').append(x) },
+  gm() { const f = $('gme'); if (f) return f.remove(); const x = document.createElement('iframe'); x.id = 'gme'; x.title = 'Google 地圖路線'; x.allowFullscreen = true; x.referrerPolicy = 'strict-origin-when-cross-origin'; x.src = `https://www.google.com/maps/embed/v1/directions?key=${encodeURIComponent(window.GKEY)}&origin=${encodeURIComponent(q1(P[N.a]))}&destination=${encodeURIComponent(q1(P[N.b]))}&mode=${N.far && lks(...N.far).o[0].k == 'plane' ? 'flying' : GM[N.k] || 'transit'}&language=zh-TW`; $('mapbox').append(x) },
   card() { card(null); drawMap(false) }, close() { $('dlg').close() },
   async copy() { const t = planText(); try { await navigator.clipboard.writeText(t); toast('行程文字已複製，可以貼給朋友') } catch { $('dlg').innerHTML = `<button class="x" data-act="close" aria-label="關閉" style="top:12px;right:12px">×</button><h2>行程文字</h2><p class="dim">全選後複製，就能貼給朋友。</p><textarea readonly style="width:100%;height:50vh;font:inherit;font-size:14px;margin-top:10px;background:var(--soft);color:inherit;border:0;border-radius:8px;padding:10px">${E(t)}</textarea>`; $('dlg').showModal(); $$('#dlg textarea')[0].select() } }
 };
 document.addEventListener('click', e => {
   if (Date.now() - justDrag < 250) { e.preventDefault(); return } const v = e.target.closest('[data-ev]'); if (v) return info(v.dataset.ev); if (e.target == $('dlg')) return $('dlg').close(); const b = e.target.closest('button'); if (!b) return; const s = b.dataset;
+  if (s.pk) return openPick(s.pk); if (s.pkid) return setPick(s.pkid); if (s.pkc) { N.pk.c = s.pkc; return listPick() } if (s.pkg) { const K = N.pk, q = K.q.trim(), h = hotel(reg(K.r)).ll; b.hidden = true; return window.GM.find(q, K.o.r == K.r ? K.o.ll : h, $('pkgo'), l => { if (N?.pk == K) setPick(newX(`Google 上的「${q}」`, l)) }) }
   if (s.lgo) return openDir(...s.lgo.split('|')); if (s.to) return dirTo(s.to); if (s.modeK) { N.k = s.modeK; $('gme')?.remove(); drawDir(); return dirMap(true) }
   if (s.seg) { const i = N.i + +s.seg, l = N.list; return openDir(l[i - 1].id, l[i].id) } if (s.dgo) { cd = +s.dgo; commit(false); const l = stops(days()[cd]); return openDir(l[0].id, l[1].id) }
   if (s.nbm) { open['nb' + s.nbm] = 1; $$(`[data-nbof="${s.nbm}"]`).forEach(x => x.outerHTML = nbBox(P[s.nbm], +x.dataset.k)); return }
@@ -483,15 +517,15 @@ document.addEventListener('click', e => {
   else if (s.hit) { const [t, i] = [s.hit[0], s.hit.slice(2)]; $('hits').hidden = true; $('q').value = ''; if (t == 'p') { const p = P[i]; sel = i; if (mode == 'explore' && R?.id != p.r) go(p.r); setTimeout(() => { sel = i; drawMap(false); card(p); JMap.fly(p.ll, 15.5) }, 60) } else { const h = HIT[+i]; card(null, h); JMap.fly(h.ll, 15.8) } }
   else if (b.getAttribute('aria-pressed') == 'true') return; else if (s.tab) keep(() => go(R.id, s.tab)); else if (s.day) { const x = b.parentNode.scrollLeft; keep(() => go(R.id, +s.day)); requestAnimationFrame(() => { const q = $$('.days')[0]; if (q) q.scrollLeft = x }) }
 });
-document.addEventListener('keydown', e => { if (e.key == 'Escape' && N && !$('dlg').open) return N.st ? ACT.endgo() : closeDir(); const v = e.target.closest?.('[data-ev]'); if (!v) return; if (e.key == 'Enter' || e.key == ' ') { e.preventDefault(); info(v.dataset.ev) } else if (e.key == 'ArrowUp' || e.key == 'ArrowDown') { e.preventDefault(); snap(); const q = T.ev.find(x => x.id == v.dataset.ev); q.t = Math.min(1425, Math.max(H0, q.t + (e.key == 'ArrowUp' ? -15 : 15))); touch(P[q.id]); commit(false); $$('[data-ev]').find(x => x.dataset.ev == q.id)?.focus() } else if (e.key == 'Delete') toggle(v.dataset.ev) });
+document.addEventListener('keydown', e => { if (e.key == 'Escape' && N && !$('dlg').open) return N.pk ? closePick() : N.st ? ACT.endgo() : closeDir(); const v = e.target.closest?.('[data-ev]'); if (!v) return; if (e.key == 'Enter' || e.key == ' ') { e.preventDefault(); info(v.dataset.ev) } else if (e.key == 'ArrowUp' || e.key == 'ArrowDown') { e.preventDefault(); snap(); const q = T.ev.find(x => x.id == v.dataset.ev); q.t = Math.min(1425, Math.max(H0, q.t + (e.key == 'ArrowUp' ? -15 : 15))); touch(P[q.id]); commit(false); $$('[data-ev]').find(x => x.dataset.ev == q.id)?.focus() } else if (e.key == 'Delete') toggle(v.dataset.ev) });
 document.addEventListener('change', e => {
   const t = e.target, s = t.dataset; if (s.pick) { const o = $('dlg').open; toggle(s.pick); return o && P[s.pick].nb ? $$('#dlg [data-nbof]').forEach(x => x.outerHTML = nbBox(P[x.dataset.nbof], +x.dataset.k)) : undefined }
-  if (t.id == 'd-a' || t.id == 'd-b') { const a = t.id == 'd-a'; if (t.value == 'me') return locate(a ? 'a' : 'b'); return t.value == (a ? N.b : N.a) ? openDir(N.b, N.a) : openDir(a ? t.value : N.a, a ? N.b : t.value) }
+  if (t.id == 'pkr') { N.pk.r = t.value; return listPick() }
   if (t.name?.startsWith('lk-')) { snap(); T.lk[t.name.slice(3)] = +t.value; T.fx = {}; refit(); return commit(false) } if (s.reg) { snap(); const a = t.checked ? [...T.reg, s.reg] : T.reg.filter(r => r != s.reg); if (!a.length) { T = { ...blank(), start: T.start } } else setReg(a); cd = 0; commit(); $$(`[data-reg="${s.reg}"]`)[0]?.focus(); return }
   if (t.name == 'h') { pick[R.id] = R.hotels[t.value].ja; save(); money(); drawMap(false) } else if (t.name == 'a') { ap[R.id] = t.value; save(); money(); $$('#fly input').find(x => x.checked)?.focus() }
   else if (t.id == 'start' && /^\d{4}-\d\d-\d\d$/.test(t.value)) { snap(); T.start = t.value; refit(); commit(false) } else if (s.v && mode == 'plan') { open.cost = 1; commit(false) }
 });
-document.addEventListener('input', e => { const s = e.target.dataset, v = +e.target.value; if (s.v) { const k = s.v; if (e.target.value === '' || !(k == 'buf' ? v >= 0 : v > 0)) return; V[k] = k == 'ppl' ? Math.min(20, Math.max(1, Math.round(v))) : v; save(); if (mode == 'explore') money() } if (e.target.id == 'q') search(e.target.value) });
+document.addEventListener('input', e => { const s = e.target.dataset, v = +e.target.value; if (s.v) { const k = s.v; if (e.target.value === '' || !(k == 'buf' ? v >= 0 : v > 0)) return; V[k] = k == 'ppl' ? Math.min(20, Math.max(1, Math.round(v))) : v; save(); if (mode == 'explore') money() } if (e.target.id == 'q') search(e.target.value); if (e.target.id == 'pkq') { N.pk.q = e.target.value; listPick() } });
 document.addEventListener('toggle', e => { if (e.target.dataset?.open) open[e.target.dataset.open] = e.target.open; else if (e.target.closest?.('#fly')) open.air = e.target.open }, true);
 let HIT = [];
 function search(q) {
@@ -506,12 +540,12 @@ addEventListener('hashchange', route); let ww = innerWidth; addEventListener('re
 const get = u => fetch(u).then(r => { if (!r.ok) throw Error(u); return r.json() });
 const load = window.OFFLINE ? window.OFFLINE : get;
 Promise.all(['data.json', 'links.json', 'japan.json', 'map/all.json', 'near.json'].map(load)).then(([d, l, j, a, nb]) => {
-  D = d; for (const x of l) LK[x.a + x.b] = x;
+  D = d; for (const x of l) LK[x.a + x.b] = x; addSta(j.st);
   for (const r of D) { r.hotels.forEach(h => { h.c = 'h'; h.r = r.id; h.n = h.name; P[h.id] = h }); r.days.forEach((g, i) => g.s.forEach(s => { s.c = 's'; s.r = r.id; s.di = i; P[s.id] = s })); r.food.forEach(f => { f.c = 'f'; f.r = r.id; P[f.id] = f }); r.shop.forEach(b => { b.c = 'b'; b.r = r.id; P[b.id] = b }) }
   for (const n of nb) { Object.assign(n, { c: 'f', nb: 1, j: n.n, st: n.sn ? 45 : 60, o: [[0, 1440]], off: [], hs: 'u' }); P[n.id] = n; (NBR[n.r] ||= []).push(n); for (const s of n.at) (NB[s] ||= []).push([n.id, km(P[s].ll, n.ll) * 1000]) }
   for (const r of D) for (const s of r.days.flatMap(d => d.s)) { const own = r.food.map(f => [f.id, km(s.ll, f.ll) * 1000]).filter(x => x[1] < 1200), by = (x, y) => x[1] - y[1]; NB[s.id] = [...own.sort(by), ...(NB[s.id] || []).sort(by)] }
   T.ev = T.ev.filter(e => P[e.id] && T.reg.includes(P[e.id].r)); T.reg = T.reg.filter(reg);
-  JMap.init($('map'), { box: Object.fromEntries(D.map(r => [r.id, r.box])), jp: j, all: a, load: id => load(`map/${id}.json`), on: { busy: b => $('busy').hidden = !b, pick: id => { if (N) return; if (!id) { card(null); return drawMap(false) } sel = id; card(P[id]); drawMap(false); if (mode == 'explore' && !R) go(P[id].r) }, poi: (p, c) => N || card(null, { ...p, ll: [c[1], c[0]] }) } });
+  JMap.init($('map'), { box: Object.fromEntries(D.map(r => [r.id, r.box])), jp: j, all: a, load: id => load(`map/${id}.json`), on: { busy: b => $('busy').hidden = !b, pick: id => { if (N?.pk) return id && P[id] && setPick(id); if (N) return; if (!id) { card(null); return drawMap(false) } sel = id; card(P[id]); drawMap(false); if (mode == 'explore' && !R) go(P[id].r) }, poi: (p, c) => N?.pk ? setPick(newX(p.n, [c[1], c[0]])) : N || card(null, { ...p, ll: [c[1], c[0]] }) } });
   route();
 }).catch(e => { $('view').textContent = '資料載入失敗，請重新整理頁面。'; console.error(e) });
 window.__t = { NB, openDir, get N() { return N }, dayGo, get T() { return T }, set T(v) { T = v }, days, evs, tripCost, setReg, commit, P, warn, leg, toggle };

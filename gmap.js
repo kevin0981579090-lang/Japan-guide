@@ -110,6 +110,13 @@ if (window.GKEY) (() => {
         const pick = g => { clear(); const p = [g.location.lat(), g.location.lng()]; spot(g.id, p); JMap.fly(p, 16) }; s.addEventListener('gmp-select', e => pick(e.place));
       });
     },
+    // 路線的起點、終點：在 Google 找任何地點
+    find(q, l, box, cb) {
+      const no = x => box.replaceChildren(el('p', { className: 'dim', textContent: x })); no('Google 搜尋中…'); places().then(ok => {
+        if (!ok) return no('Google 搜尋目前無法使用。'); const s = find(q, l, 10, 20000); s.addEventListener('gmp-error', () => no('Google 搜尋失敗，請稍後再試。')); s.addEventListener('gmp-load', () => { box.querySelector('p')?.remove(); if (!s.places?.length) no('Google 也找不到，換個關鍵字試試。') });
+        s.addEventListener('gmp-select', e => { const g = e.place?.location; if (g) cb([g.lat(), g.lng()]) }); box.append(s);
+      });
+    },
     clear
   };
 })();
