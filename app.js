@@ -436,7 +436,7 @@ function dirTo(id) {
 /* ---------- 地圖 ---------- */
 const CH = [['day', '行程'], ['s', '景點'], ['f', '美食'], ['b', '購物'], ['h', '飯店'], ['cv', '超商藥妝']];
 function drawMap(refit = true) {
-  if (N) return dirMap(false);
+  if (N) { mlv = ''; return dirMap(false) }
   $('chips').innerHTML = CH.filter(c => R || mode == 'plan' && T.reg.length || c[0] == 'day').map(([k, t]) => `<button data-chip="${k}" aria-pressed="${k == chip}">${k == 'day' && !R && mode != 'plan' ? '十個據點' : t}${'sfbh'.includes(k) && mlR() ? `<small>${allOf(mlR(), k).length}</small>` : ''}</button>`).join(''); listMap();
   let pins = [], ways = [], fit = [], path = [], shops = []; const pin = (p, t, n = p.name || p.n, o = {}) => pins.push({ id: p.id, ll: p.ll, k: p.c, t, n, sel: sel == p.id, ...o });
   const kinds = rs => rs.flatMap(r => chip == 'h' ? r.hotels : chip == 'cv' ? [hotel(r)] : [hotel(r), ...(chip == 's' ? r.days.flatMap(d => d.s) : chip == 'f' ? r.food : r.shop)]);
@@ -455,10 +455,11 @@ function drawMap(refit = true) {
   if (sel && P[sel] && !pins.some(p => p.id == sel)) { const p = P[sel], q = p.mk && JMap.POI[dk(p)]; q ? pin(p, q[1], p.n, { c: q[0] }) : p.c != 'x' && pin(p) }
   const seen = new Set(pins.map(p => p.id)); setDots([...new Set(shops)].filter(i => (P[i].nb || P[i].mk) && !seen.has(i)).map(i => P[i]), !!k); JMap.pins(pins);
   dayWays(path, ways); if (!refit) return;
-  if (L && chip != 'day') mlFit(L); else JMap.fit(fit.map(p => p.ll), R || mode == 'plan' && T.reg.length ? 14.5 : 7);
+  // 打勾或換飯店時留在原本看的地方，換分類、換區或換排序才重新對準
+  if (L && chip != 'day') { const v = [mode, L.id, chip, ml.ref, chip == 'cv' && !CV[L.id]?.length].join(); if (v != mlv) mlFit(L); mlv = v } else mlv = '', JMap.fit(fit.map(p => p.ll), R || mode == 'plan' && T.reg.length ? 14.5 : 7);
 }
 /* 地圖分類的完整清單：精選加上圖資裡的店家，和起終點的挑選清單是同一份 */
-const ml = { on: true, ref: '' }, CV = {}, CL = []; let dots = [], dbig = false, dz = 0, mlk = '', mls = null;
+const ml = { on: true, ref: '' }, CV = {}, CL = []; let dots = [], dbig = false, dz = 0, mlk = '', mls = null, mlv = '';
 const mlR = () => mode == 'plan' ? reg(days()[cd]?.r) : R;
 const allOf = (r, k) => k == 's' ? r.days.flatMap(d => d.s) : k == 'f' ? [...r.food, ...(NBR[r.id] || [])] : k == 'b' ? [...r.shop, ...(MK[r.id]?.b || [])] : k == 'h' ? [...r.hotels, ...(MK[r.id]?.h || [])] : CV[r.id] || [];
 const dk = p => p.mk == 'b' ? 'bs' : p.mk == 'h' ? 'hs' : p.mk == 'c' ? p.l : p.sn ? 'nc' : 'nb';
@@ -594,7 +595,7 @@ document.addEventListener('click', e => {
   if (s.seg) { const i = N.i + +s.seg, l = N.list; return openDir(l[i - 1].id, l[i].id) } if (s.dgo) { cd = +s.dgo; commit(false); const l = stops(days()[cd]); return openDir(l[0].id, l[1].id) }
   if (s.nbm) { open['nb' + s.nbm] = 1; $$(`[data-nbof="${s.nbm}"]`).forEach(x => x.outerHTML = nbBox(P[s.nbm], +x.dataset.k)); return }
   if ('go' in s) go(s.go); else if (s.mode) s.mode == 'plan' ? go('plan') : go(''); else if (s.act) ACT[s.act]?.(); else if (s.info) { if ($('dlg').open) $('dlg').close(); info(s.info); if (JMap.ok && P[s.info]) { sel = s.info; drawMap(false); JMap.fly(P[s.info].ll, 14.5) } }
-  else if (s.toggle) { const o = $('dlg').open; toggle(s.toggle); if (o) inT(s.toggle) ? info(s.toggle) : $('dlg').close() } else if (s.chip) { ml.on = chip != s.chip || !ml.on; chip = s.chip; drawMap(); if (innerWidth < 900 && ml.on && chip != 'day') $('mapbox').scrollIntoView({ block: 'start' }) }
+  else if (s.toggle) { const o = $('dlg').open; toggle(s.toggle); if (o) inT(s.toggle) ? info(s.toggle) : $('dlg').close() } else if (s.chip) { ml.on = chip != s.chip || !ml.on; chip = s.chip; mlv = ''; drawMap(); if (innerWidth < 900 && ml.on && chip != 'day') $('mapbox').scrollIntoView({ block: 'start' }) }
   else if (s.see) { const p = P[s.see]; sel = p.id; card(p); drawMap(false); JMap.fly(p.ll, 16.2); if (innerWidth < 900) $('mapbox').scrollIntoView({ block: 'start' }) } else if (s.stay) stay(s.stay); else if (s.flt) { flt = s.flt; list() } else if (s.more) { open[s.more] = 1; list() }
   else if (s.set) { snap(); T.man = 0; T.ed = {}; setReg(s.set.split(','), 6); cd = 0; commit() } else if (s.n) { const [r, n] = s.n.split(':'); snap(); T.n[r] = Math.max(1, nights(r) + +n); refit(); cd = Math.min(cd, days().length - 1); commit() } else if (s.up) { snap(); const i = +s.up, a = T.reg.slice();[a[i - 1], a[i]] = [a[i], a[i - 1]]; T.reg = a; T.man = 1; T.fx = {}; refit(); commit() }
   else if (s.cd) { cd = +s.cd; chip = 'day'; commit(); if (innerWidth >= 900) $('sec-' + days()[cd].r)?.scrollIntoView({ block: 'start' }) } else if (s.arr) { snap(); const d = days()[+s.arr]; arrange(d); T.ed[d.r] = 1; cd = d.i; commit(); toast(`第 ${d.i + 1} 天重排好了`, 1) }
