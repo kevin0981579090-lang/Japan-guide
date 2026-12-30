@@ -1,0 +1,904 @@
+[
+{
+"a": "tokyo",
+"b": "nagoya",
+"o": [
+{
+"y": 11300,
+"m": 100,
+"k": "train",
+"t": "東海道新幹線希望號",
+"s": "v",
+"u": "https://jr-shinkansen.net/articles/fare-nozomi/"
+},
+{
+"y": 2000,
+"m": 360,
+"k": "bus",
+"t": "高速巴士（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_bus/list/"
+}
+]
+},
+{
+"a": "tokyo",
+"b": "osaka",
+"o": [
+{
+"y": 14720,
+"m": 150,
+"k": "train",
+"t": "東海道新幹線希望號",
+"s": "v",
+"u": "https://jr-shinkansen.net/articles/fare-nozomi/"
+},
+{
+"y": 6160,
+"m": 220,
+"k": "plane",
+"t": "國內線（五月最低價）",
+"s": "v",
+"u": "https://www.tour.ne.jp/j_air/route/tokyo/osaka/"
+},
+{
+"y": 3000,
+"m": 510,
+"k": "night",
+"t": "夜行巴士（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_bus/list/"
+}
+]
+},
+{
+"a": "tokyo",
+"b": "hiroshima",
+"o": [
+{
+"y": 19760,
+"m": 235,
+"k": "train",
+"t": "東海道、山陽新幹線希望號",
+"s": "v",
+"u": "https://jr-shinkansen.net/articles/fare-nozomi/"
+},
+{
+"y": 10490,
+"m": 240,
+"k": "plane",
+"t": "國內線（五月最低價）",
+"s": "v",
+"u": "https://www.tour.ne.jp/j_air/route/tokyo/hiroshima/"
+},
+{
+"y": 5000,
+"m": 720,
+"k": "night",
+"t": "夜行巴士（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_bus/list/"
+}
+]
+},
+{
+"a": "tokyo",
+"b": "fukuoka",
+"o": [
+{
+"y": 7130,
+"m": 265,
+"k": "plane",
+"t": "國內線（五月最低價）",
+"s": "v",
+"u": "https://www.tour.ne.jp/j_air/route/fukuoka/tokyo/"
+},
+{
+"y": 23810,
+"m": 300,
+"k": "train",
+"t": "東海道、山陽新幹線希望號",
+"s": "v",
+"u": "https://jr-shinkansen.net/articles/fare-nozomi/"
+},
+{
+"y": 9800,
+"m": 900,
+"k": "night",
+"t": "夜行巴士（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_bus/list/"
+}
+]
+},
+{
+"a": "nagoya",
+"b": "osaka",
+"o": [
+{
+"y": 6680,
+"m": 50,
+"k": "train",
+"t": "東海道新幹線希望號",
+"s": "v",
+"u": "https://jr-shinkansen.net/articles/fare-nozomi/"
+},
+{
+"y": 4990,
+"m": 120,
+"k": "train",
+"t": "近鐵特急火鳥號，大阪難波直達",
+"s": "v",
+"u": "https://ekitan.com/zh-tw/article/hinotori"
+},
+{
+"y": 1400,
+"m": 190,
+"k": "bus",
+"t": "高速巴士（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_bus/list/"
+}
+]
+},
+{
+"a": "nagoya",
+"b": "hiroshima",
+"o": [
+{
+"y": 14810,
+"m": 135,
+"k": "train",
+"t": "希望號直達",
+"s": "v",
+"u": "https://jr-shinkansen.net/articles/fare-nozomi/"
+},
+{
+"y": 6500,
+"m": 510,
+"k": "night",
+"t": "夜行巴士（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_bus/list/"
+}
+]
+},
+{
+"a": "nagoya",
+"b": "fukuoka",
+"o": [
+{
+"y": 19310,
+"m": 200,
+"k": "train",
+"t": "希望號直達",
+"s": "v",
+"u": "https://jr-shinkansen.net/articles/fare-nozomi/"
+},
+{
+"y": 6022,
+"m": 235,
+"k": "plane",
+"t": "國內線（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_air/prefecture/fukuoka/"
+},
+{
+"y": 9900,
+"m": 660,
+"k": "night",
+"t": "夜行巴士（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_bus/list/"
+}
+]
+},
+{
+"a": "osaka",
+"b": "hiroshima",
+"o": [
+{
+"y": 10950,
+"m": 85,
+"k": "train",
+"t": "山陽新幹線",
+"s": "v",
+"u": "https://jr-shinkansen.net/articles/fare-nozomi/"
+},
+{
+"y": 2800,
+"m": 330,
+"k": "bus",
+"t": "高速巴士（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_bus/list/"
+}
+]
+},
+{
+"a": "osaka",
+"b": "fukuoka",
+"o": [
+{
+"y": 16020,
+"m": 150,
+"k": "train",
+"t": "山陽新幹線",
+"s": "v",
+"u": "https://jr-shinkansen.net/articles/fare-nozomi/"
+},
+{
+"y": 10383,
+"m": 225,
+"k": "plane",
+"t": "國內線（五月最低價）",
+"s": "v",
+"u": "https://www.tour.ne.jp/j_air/route/osaka/FUK/"
+},
+{
+"y": 4500,
+"m": 570,
+"k": "night",
+"t": "夜行巴士（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_bus/list/"
+}
+]
+},
+{
+"a": "hiroshima",
+"b": "fukuoka",
+"o": [
+{
+"y": 9630,
+"m": 65,
+"k": "train",
+"t": "山陽新幹線",
+"s": "v",
+"u": "https://jr-shinkansen.net/articles/fare-nozomi/"
+},
+{
+"y": 4500,
+"m": 270,
+"k": "bus",
+"t": "廣福 Liner 高速巴士（平日價）",
+"s": "v",
+"u": "https://www.hiroko-group.co.jp/kanko/fukuoka/unchin.htm"
+}
+]
+},
+{
+"a": "sendai",
+"b": "tokyo",
+"o": [
+{
+"y": 11310,
+"m": 120,
+"k": "train",
+"t": "東北新幹線",
+"s": "v",
+"u": "https://jr-shinkansen.net/articles/fare-tohoku/"
+},
+{
+"y": 1900,
+"m": 350,
+"k": "bus",
+"t": "高速巴士（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_bus/list/"
+}
+]
+},
+{
+"a": "tokyo",
+"b": "kanazawa",
+"o": [
+{
+"y": 14600,
+"m": 170,
+"k": "train",
+"t": "北陸新幹線",
+"s": "v",
+"u": "https://jr-shinkansen.net/articles/fare-hokuriku/"
+},
+{
+"y": 10243,
+"m": 215,
+"k": "plane",
+"t": "國內線到小松（五月最低價）",
+"s": "v",
+"u": "https://www.tour.ne.jp/j_air/route/tokyo/ishikawa/"
+},
+{
+"y": 3800,
+"m": 480,
+"k": "night",
+"t": "夜行巴士（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_bus/list/"
+}
+]
+},
+{
+"a": "kanazawa",
+"b": "osaka",
+"o": [
+{
+"y": 9410,
+"m": 150,
+"k": "train",
+"t": "北陸新幹線轉特急雷鳥號，敦賀換車",
+"s": "v",
+"u": "https://shinkansen-kakuyasu.net/osaka-kanazawa-ryokin/"
+},
+{
+"y": 2780,
+"m": 300,
+"k": "bus",
+"t": "高速巴士（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_bus/list/"
+}
+]
+},
+{
+"a": "nagoya",
+"b": "kanazawa",
+"o": [
+{
+"y": 9080,
+"m": 175,
+"k": "train",
+"t": "特急白鷺號轉北陸新幹線，敦賀換車",
+"s": "v",
+"u": "https://shinkansen-kakuyasu.net/nagoya-kanazawa-ryokin/"
+},
+{
+"y": 3500,
+"m": 240,
+"k": "bus",
+"t": "高速巴士（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_bus/list/"
+}
+]
+},
+{
+"a": "osaka",
+"b": "takamatsu",
+"o": [
+{
+"y": 8210,
+"m": 130,
+"k": "train",
+"t": "山陽新幹線轉瀨戶大橋線，岡山換車",
+"s": "v",
+"u": "https://shinkansen-kakuyasu.net/takamatsu-osaka-ryokin/"
+},
+{
+"y": 3800,
+"m": 210,
+"k": "bus",
+"t": "高速巴士（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_bus/list/"
+}
+]
+},
+{
+"a": "sendai",
+"b": "kanazawa",
+"o": [
+{
+"y": 24720,
+"m": 260,
+"k": "train",
+"t": "東北、北陸新幹線，大宮換車",
+"s": "e",
+"u": "https://jr-shinkansen.net/articles/fare-tohoku/"
+},
+{
+"y": 9900,
+"m": 510,
+"k": "night",
+"t": "夜行巴士（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_bus/list/"
+}
+]
+},
+{
+"a": "sendai",
+"b": "nagoya",
+"o": [
+{
+"y": 22610,
+"m": 240,
+"k": "train",
+"t": "東北、東海道新幹線，東京換車",
+"s": "e",
+"u": "https://jr-shinkansen.net/articles/fare-tohoku/"
+},
+{
+"y": 9500,
+"m": 600,
+"k": "night",
+"t": "夜行巴士（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_bus/list/"
+}
+]
+},
+{
+"a": "sendai",
+"b": "osaka",
+"o": [
+{
+"y": 26030,
+"m": 290,
+"k": "train",
+"t": "東北、東海道新幹線，東京換車",
+"s": "e",
+"u": "https://jr-shinkansen.net/articles/fare-tohoku/"
+},
+{
+"y": 7500,
+"m": 720,
+"k": "night",
+"t": "夜行巴士（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_bus/list/"
+}
+]
+},
+{
+"a": "sendai",
+"b": "hiroshima",
+"o": [
+{
+"y": 31070,
+"m": 375,
+"k": "train",
+"t": "新幹線，東京換車",
+"s": "e",
+"u": "https://jr-shinkansen.net/articles/fare-tohoku/"
+}
+]
+},
+{
+"a": "sendai",
+"b": "takamatsu",
+"o": [
+{
+"y": 30740,
+"m": 400,
+"k": "train",
+"t": "新幹線轉瀨戶大橋線",
+"s": "e",
+"u": "https://jr-shinkansen.net/articles/fare-tohoku/"
+}
+]
+},
+{
+"a": "sendai",
+"b": "fukuoka",
+"o": [
+{
+"y": 18440,
+"m": 430,
+"k": "plane",
+"t": "新幹線到東京，再轉國內線",
+"s": "e",
+"u": "https://jr-shinkansen.net/articles/fare-tohoku/"
+},
+{
+"y": 12285,
+"m": 275,
+"k": "plane",
+"t": "國內線直飛（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_air/prefecture/fukuoka/"
+}
+]
+},
+{
+"a": "kanazawa",
+"b": "hiroshima",
+"o": [
+{
+"y": 20360,
+"m": 255,
+"k": "train",
+"t": "特急轉山陽新幹線，敦賀、新大阪換車",
+"s": "e",
+"u": "https://shinkansen-kakuyasu.net/osaka-kanazawa-ryokin/"
+}
+]
+},
+{
+"a": "kanazawa",
+"b": "takamatsu",
+"o": [
+{
+"y": 17620,
+"m": 300,
+"k": "train",
+"t": "特急、新幹線、瀨戶大橋線",
+"s": "e",
+"u": "https://shinkansen-kakuyasu.net/osaka-kanazawa-ryokin/"
+}
+]
+},
+{
+"a": "kanazawa",
+"b": "fukuoka",
+"o": [
+{
+"y": 25430,
+"m": 320,
+"k": "train",
+"t": "特急轉山陽新幹線，敦賀、新大阪換車",
+"s": "e",
+"u": "https://shinkansen-kakuyasu.net/osaka-kanazawa-ryokin/"
+},
+{
+"y": 20555,
+"m": 240,
+"k": "plane",
+"t": "國內線，小松出發（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_air/prefecture/fukuoka/"
+}
+]
+},
+{
+"a": "tokyo",
+"b": "takamatsu",
+"o": [
+{
+"y": 19520,
+"m": 275,
+"k": "train",
+"t": "新幹線轉瀨戶大橋線，岡山換車",
+"s": "e",
+"u": "https://jr-shinkansen.net/articles/fare-nozomi/"
+},
+{
+"y": 6071,
+"m": 230,
+"k": "plane",
+"t": "國內線（五月最低價）",
+"s": "v",
+"u": "https://www.tour.ne.jp/j_air/route/tokyo/kagawa/"
+}
+]
+},
+{
+"a": "nagoya",
+"b": "takamatsu",
+"o": [
+{
+"y": 13360,
+"m": 175,
+"k": "train",
+"t": "新幹線轉瀨戶大橋線，岡山換車",
+"s": "e",
+"u": "https://jr-shinkansen.net/articles/fare-nozomi/"
+},
+{
+"y": 5600,
+"m": 427,
+"k": "night",
+"t": "夜行巴士（2027 年 2 月起會調整票價）",
+"s": "e",
+"u": "https://www.meitetsu-bus.co.jp/express/takamatsu_matsuyama"
+}
+]
+},
+{
+"a": "hiroshima",
+"b": "takamatsu",
+"o": [
+{
+"y": 8210,
+"m": 115,
+"k": "train",
+"t": "山陽新幹線轉瀨戶大橋線，岡山換車",
+"s": "e",
+"u": "https://jr-shinkansen.net/articles/fare-nozomi/"
+},
+{
+"y": 5000,
+"m": 225,
+"k": "bus",
+"t": "高松 Express 廣島號高速巴士",
+"s": "v",
+"u": "https://www.jr-shikokubus.co.jp/businfo/takamatsu_ex/hiroshima.html"
+}
+]
+},
+{
+"a": "takamatsu",
+"b": "fukuoka",
+"o": [
+{
+"y": 15120,
+"m": 175,
+"k": "train",
+"t": "瀨戶大橋線轉山陽新幹線，岡山換車",
+"s": "e",
+"u": "https://jr-shinkansen.net/articles/fare-nozomi/"
+},
+{
+"y": 6080,
+"m": 540,
+"k": "night",
+"t": "夜行巴士（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_bus/list/"
+}
+]
+},
+{
+"a": "sapporo",
+"b": "tokyo",
+"o": [
+{
+"y": 7060,
+"m": 250,
+"k": "plane",
+"t": "國內線（五月最低價）",
+"s": "v",
+"u": "https://www.tour.ne.jp/j_air/route/tokyo/sapporo/"
+},
+{
+"y": 27760,
+"m": 480,
+"k": "train",
+"t": "特急北斗號轉北海道、東北新幹線，新函館北斗換車",
+"s": "v",
+"u": "https://shinkansen.tabiris.com/tokyo_sapporo.html"
+}
+]
+},
+{
+"a": "sapporo",
+"b": "osaka",
+"o": [
+{
+"y": 6804,
+"m": 275,
+"k": "plane",
+"t": "國內線（五月最低價）",
+"s": "v",
+"u": "https://www.tour.ne.jp/j_air/route/sapporo/osaka/"
+}
+]
+},
+{
+"a": "sapporo",
+"b": "fukuoka",
+"o": [
+{
+"y": 11973,
+"m": 305,
+"k": "plane",
+"t": "國內線（五月最低價）",
+"s": "v",
+"u": "https://www.tour.ne.jp/j_air/route/sapporo/fukuoka/"
+}
+]
+},
+{
+"a": "sapporo",
+"b": "sendai",
+"o": [
+{
+"y": 5914,
+"m": 225,
+"k": "plane",
+"t": "國內線（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_air/city/sapporo/?is_departure=1"
+},
+{
+"y": 24860,
+"m": 425,
+"k": "train",
+"t": "特急北斗號轉北海道新幹線，新函館北斗換車",
+"s": "v",
+"u": "https://www.access-ticket.com/air-access/sendai-sapporo/"
+},
+{
+"y": 11080,
+"m": 1077,
+"k": "ferry",
+"t": "巴士到苫小牧，轉太平洋渡輪過夜",
+"s": "e",
+"u": "https://www.access-ticket.com/air-access/sendai-sapporo/"
+}
+]
+},
+{
+"a": "sapporo",
+"b": "nagoya",
+"o": [
+{
+"y": 6465,
+"m": 260,
+"k": "plane",
+"t": "國內線（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_air/city/sapporo/?is_departure=1"
+}
+]
+},
+{
+"a": "sapporo",
+"b": "hiroshima",
+"o": [
+{
+"y": 14226,
+"m": 280,
+"k": "plane",
+"t": "國內線（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_air/city/sapporo/?is_departure=1"
+}
+]
+},
+{
+"a": "sapporo",
+"b": "kanazawa",
+"o": [
+{
+"y": 14686,
+"m": 250,
+"k": "plane",
+"t": "國內線到小松（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_air/city/sapporo/?is_departure=1"
+}
+]
+},
+{
+"a": "sapporo",
+"b": "naha",
+"o": [
+{
+"y": 14264,
+"m": 385,
+"k": "plane",
+"t": "國內線（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_air/city/sapporo/?is_departure=1"
+}
+]
+},
+{
+"a": "sapporo",
+"b": "takamatsu",
+"o": [
+{
+"y": 15014,
+"m": 420,
+"k": "plane",
+"t": "國內線到關西，再轉鐵路",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_air/route/sapporo/osaka/"
+}
+]
+},
+{
+"a": "tokyo",
+"b": "naha",
+"o": [
+{
+"y": 8338,
+"m": 320,
+"k": "plane",
+"t": "國內線（五月最低價）",
+"s": "v",
+"u": "https://www.tour.ne.jp/j_air/route/OKA/tokyo/"
+}
+]
+},
+{
+"a": "osaka",
+"b": "naha",
+"o": [
+{
+"y": 6712,
+"m": 280,
+"k": "plane",
+"t": "國內線（五月最低價）",
+"s": "v",
+"u": "https://www.tour.ne.jp/j_air/route/OKA/osaka/?month=5"
+}
+]
+},
+{
+"a": "fukuoka",
+"b": "naha",
+"o": [
+{
+"y": 14399,
+"m": 260,
+"k": "plane",
+"t": "國內線（五月最低價）",
+"s": "v",
+"u": "https://www.tour.ne.jp/j_air/route/OKA/fukuoka/"
+}
+]
+},
+{
+"a": "nagoya",
+"b": "naha",
+"o": [
+{
+"y": 5685,
+"m": 295,
+"k": "plane",
+"t": "國內線（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_air/airport/OKA/"
+}
+]
+},
+{
+"a": "sendai",
+"b": "naha",
+"o": [
+{
+"y": 19537,
+"m": 340,
+"k": "plane",
+"t": "國內線（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_air/airport/OKA/"
+}
+]
+},
+{
+"a": "hiroshima",
+"b": "naha",
+"o": [
+{
+"y": 14450,
+"m": 275,
+"k": "plane",
+"t": "國內線（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_air/airport/OKA/"
+}
+]
+},
+{
+"a": "kanazawa",
+"b": "naha",
+"o": [
+{
+"y": 19286,
+"m": 290,
+"k": "plane",
+"t": "國內線到小松（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_air/airport/OKA/"
+}
+]
+},
+{
+"a": "takamatsu",
+"b": "naha",
+"o": [
+{
+"y": 14552,
+"m": 275,
+"k": "plane",
+"t": "國內線（未指定日期最低價）",
+"s": "e",
+"u": "https://www.tour.ne.jp/j_air/airport/OKA/"
+}
+]
+}
+]

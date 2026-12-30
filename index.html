@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>全日本旅遊地圖導覽</title>
+<meta name="claude:search" content="日本旅遊互動地圖與行事曆式行程規劃。札幌、仙台、東京、名古屋、金澤、大阪、廣島、高松、福岡、那霸十個區域可以勾選一個或多個，把景點、美食、商場拖曳到時間表，每個景點列出附近餐廳與咖啡店，每段路程比較電車、公車、計程車、單車、步行的時間與票價，並在頁面地圖上逐步導航。自動建議路線順序並提醒營業時間。含桃園來回航班、飯店、每人預算上限、超商藥妝與車站、YouTube 影片與部落格遊記。以 2027 年 5 月出發估價。Japan travel map and trip calendar with nearby food, transport options, in-page navigation, flights and hotels.">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="maplibre-gl.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1f22);--soft:light-dark(#e4f4f5,#18343a);--ink:light-dark(#10292e,#eaf5f4);--dim:light-dark(#45626a,#a9c4c6);--red:light-dark(#d0301c,#ff7a62);--on:light-dark(#fff,#1d0905);--line:light-dark(#c4dfe2,#2c4d53);--edge:light-dark(#5aa9b2,#5f9a9b);--sea:light-dark(#a9d8ea,#12303b);
+ --s:light-dark(#fbe3df,#4a2520);--f:light-dark(#fde9d2,#4a3216);--b:light-dark(#dcecf8,#17364c);--x:light-dark(#e9ebee,#2a3338);--sh:0 2px 8px rgb(0 0 0/.22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:28px;font-weight:900;line-height:1.15}h2{font-size:26px;font-weight:900;line-height:1.2}h3{font-size:19px;font-weight:700;line-height:1.3}
+a{color:var(--red);text-underline-offset:3px}small,.dim{color:var(--dim);font-size:14px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;border-radius:8px;background:var(--soft);padding:6px 14px}
+button[aria-pressed=true]{background:var(--red);color:var(--on);font-weight:700}
+input:not([type=checkbox],[type=radio]),select{height:44px;font-size:16px;border:1px solid var(--edge);border-radius:8px;background:var(--bg);padding:0 10px;max-width:100%}
+input[type=checkbox],input[type=radio]{accent-color:var(--red);width:20px;height:20px;margin:0;flex:none}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* 版面：手機由上往下排；桌機左邊清單，右邊地圖，規劃模式右下是行事曆 */
+#app{display:flex;flex-direction:column}
+#mapbox{position:relative;height:48vh;min-height:320px;background:var(--sea);order:-1}
+#map{position:absolute;inset:0;font:inherit}
+#side{padding:18px 16px 40px}
+#cal{padding:0 0 8px}
+.nomap{position:absolute;inset:auto 16px 50%;background:var(--bg);padding:12px;border-radius:8px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:14px 0 18px;background:var(--soft);border-radius:10px;padding:4px}.modes button[aria-pressed=false]{background:none}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+/* 地圖上的搜尋、分類、資訊卡 */
+.top{position:absolute;z-index:3;top:10px;left:10px;right:10px;display:grid;gap:8px;pointer-events:none}.top>*{pointer-events:auto}
+#q{width:100%;border:0;border-radius:24px;padding:0 20px;box-shadow:var(--sh)}
+#hits{list-style:none;margin:0;padding:6px 0;background:var(--bg);border-radius:14px;box-shadow:var(--sh);max-height:260px;overflow:auto}#hits button{display:flex;justify-content:space-between;gap:12px;width:100%;background:none;border-radius:0;text-align:start;padding:8px 18px}#hits button:hover,#hits button:focus{background:var(--soft)}#hits .dim{flex:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}.chips button{flex:none;min-height:38px;padding:4px 14px;border-radius:20px;background:var(--bg);box-shadow:0 1px 4px rgb(0 0 0/.28);font-size:15px}.chips button[aria-pressed=true]{background:var(--red)}
+#card{position:absolute;z-index:4;left:10px;right:10px;bottom:10px;background:var(--bg);border-radius:14px;box-shadow:var(--sh);padding:12px;display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 12px;max-width:420px}#card img{width:84px;height:84px;object-fit:cover;border-radius:10px}#card.noimg{grid-template-columns:minmax(0,1fr)}#card h3{font-size:17px;padding-inline-end:36px}#card .act{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#card .act>*{min-height:40px}
+.x{position:absolute;top:6px;inset-inline-end:6px;min-height:36px;width:36px;padding:0;background:none;font-size:20px;line-height:1}
+.btn{display:inline-flex;align-items:center;min-height:44px;border-radius:8px;background:var(--soft);padding:6px 14px;color:var(--ink);text-decoration:none}.go1{background:var(--red);color:var(--on);font-weight:700}
+.maplibregl-ctrl-group button{min-height:36px;width:34px}#tilt{position:absolute;z-index:3;right:10px;bottom:148px;width:34px;min-height:34px;padding:0;border-radius:4px;background:#fff;color:#222;font-size:13px;font-weight:700;box-shadow:0 0 0 2px rgb(0 0 0/.1)}#tilt[aria-pressed=true]{background:var(--red);color:var(--on)}
+#busy{position:absolute;z-index:3;left:50%;bottom:16px;translate:-50% 0;background:var(--bg);border-radius:16px;padding:4px 14px;font-size:14px;box-shadow:var(--sh)}
+.maplibregl-ctrl-bottom-right{bottom:14px}.attr{position:absolute;z-index:2;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 78%,transparent);font-size:11px;padding:0 6px;line-height:1.6}.attr a{color:inherit}
+/* 各區介紹 */
+.reg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;width:100%;text-align:start;background:none;border-top:1px solid var(--line);border-radius:0;padding:14px 0}.reg b{font-size:21px;font-weight:900}.reg .num{font-size:21px;font-weight:900;color:var(--red);text-align:end}.reg:hover b{text-decoration:underline}
+.hotel{background:var(--soft);margin:16px -16px 0;padding:20px 16px}.big{font-size:30px;font-weight:900;line-height:1.2}
+.calc{display:flex;flex-wrap:wrap;gap:12px 16px;margin:18px 0 12px}.calc label{display:grid;gap:4px;font-size:14px;color:var(--dim)}.calc input{width:104px;color:var(--ink)}.calc input[type=date]{width:166px}
+.bar{display:grid;grid-template-columns:4.2em minmax(0,1fr) 6.2em;gap:10px;align-items:center;margin:6px 0}.bar i{display:block;height:14px;background:var(--red);border-radius:3px}.bar.left i{background:var(--edge)}.bar span:last-child{text-align:end}
+.opts{border:0;margin:22px 0 0;padding:0}.opts legend{font-size:19px;font-weight:700;padding:0}.opt{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:0 10px;align-items:start;border-bottom:1px solid var(--line);padding:11px 0;cursor:pointer}.opt input{margin:3px 0 0}.opt b{display:block;line-height:1.4}.opt .r{text-align:end;white-space:nowrap}.opt .m{grid-column:2/-1}.opt small{display:block;line-height:1.5}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}summary::before{content:"＋";margin-inline-end:8px}[open]>summary::before{content:"－"}
+.over{color:var(--red);font-weight:700}
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--bg);margin:22px -16px 0;padding:8px 16px;border-bottom:1px solid var(--line)}.tabs button{padding:6px 4px}
+section.tab{padding-top:22px}.days{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 18px;padding:4px 16px}.days button{flex:none}
+.go{list-style:none;margin:14px 0 8px;padding:0}.go li{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:8px 0}.go b{white-space:nowrap}
+.spots{display:grid;gap:28px;margin-top:22px}figure{margin:0 0 12px}figure img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;background:var(--soft)}figcaption{font-size:13px;color:var(--dim);line-height:1.4;margin-top:4px;overflow-wrap:anywhere}figcaption a{color:inherit}
+.price{font-size:19px;font-weight:900;margin:4px 0 0}.est{font-size:12.5px;font-weight:500;border:1px solid var(--edge);border-radius:4px;padding:0 5px;margin-inline-start:6px;color:var(--dim);white-space:nowrap}
+.links{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}.links a{padding:6px 0}.links .btn{padding:6px 14px}.addb{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;background:var(--soft);border-radius:8px;padding:6px 14px;cursor:pointer}
+.near{border-top:1px solid var(--line);margin-top:28px;padding-top:16px}.near ul,.media{list-style:none;margin:8px 0 0;padding:0}.near li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.near li>span:last-child{flex:none;white-space:nowrap}.media li{border-bottom:1px solid var(--line)}.media a{display:block;padding:10px 0}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:14px;font-size:14px;color:var(--dim)}
+/* 我的行程：區域、路線、可拖曳清單 */
+.regs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.regs label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 10px;border-radius:22px;background:var(--soft);cursor:pointer}.regs label:has(:checked){background:var(--red);color:var(--on);font-weight:700}.regs label:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}.regs input{accent-color:var(--bg)}
+.route{list-style:none;margin:10px 0 0;padding:0}.route li{display:flex;align-items:center;gap:8px;min-height:48px}.route .leg{min-height:0;padding:4px 0 4px 15px;margin-inline-start:14px;border-inline-start:3px dotted var(--edge);font-size:14px;line-height:1.5;display:block}.route .stop{background:var(--soft);border-radius:10px;padding:2px 6px}.route .stop b{flex:1}.route button{min-height:40px;min-width:40px;padding:0;background:none;font-size:18px}.route output{min-width:3.2em;text-align:center}
+.grip{cursor:grab;touch-action:none;color:var(--dim);display:grid;place-items:center;width:32px;min-height:44px;flex:none;font-size:18px;user-select:none}
+.tip{background:var(--soft);border-radius:10px;padding:10px 14px;margin:12px 0;font-size:15px}.tip button{background:var(--bg);margin-top:6px}
+.filter{position:sticky;top:0;z-index:4;background:var(--bg);display:flex;gap:6px;overflow-x:auto;margin:20px -16px 0;padding:8px 16px;border-bottom:1px solid var(--line)}.filter button{flex:none;padding:6px 12px}
+.sec{margin-top:20px}.sec h3{margin:16px 0 2px}.list{list-style:none;margin:0;padding:0}
+.it{display:grid;grid-template-columns:22px 60px minmax(0,1fr) 32px;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0;user-select:none}.it.on{background:linear-gradient(90deg,var(--soft),transparent)}.it img,.it .no{width:60px;height:60px;object-fit:cover;border-radius:8px;background:var(--soft);pointer-events:none}.it .no{display:grid;place-items:center;font-weight:900;color:var(--dim)}.it button.nm{background:none;padding:0;min-height:0;text-align:start;font-weight:700;line-height:1.35}.it button.nm:hover{text-decoration:underline}.it small{display:block;line-height:1.45;font-size:13.5px}
+@media(hover:hover){.it{cursor:grab}}
+/* 行事曆 */
+.calhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px 8px}.calhead h2{font-size:21px;flex:1 1 9em}.calhead button{min-height:40px;padding:4px 12px;font-size:15px}
+.dtabs{display:flex;gap:6px;overflow-x:auto;padding:4px 16px 8px}.dtabs button{flex:none;line-height:1.25;font-size:14px;padding:5px 12px}
+.gh,.gb{display:grid;grid-template-columns:44px repeat(var(--n),minmax(148px,1fr))}.gin{min-width:calc(44px + var(--n)*148px)}.gh{position:sticky;top:0;z-index:3}.gridwrap{overflow:auto;border-top:1px solid var(--line)}
+.dh{background:var(--bg);border-bottom:1px solid var(--line);border-inline-start:1px solid var(--line);padding:6px 8px;line-height:1.35;font-size:14px}.dh button{min-height:32px;padding:0;background:none;font-weight:700;text-align:start}.dh button:hover{text-decoration:underline}.dh .t{display:flex;flex-wrap:wrap;gap:0 10px}.dh .t a,.dh .t button{font-size:13px;font-weight:500;min-height:28px;color:var(--red);text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center}.dh.cur{box-shadow:inset 0 4px 0 var(--red)}.corner{border-inline-start:0;position:sticky;inset-inline-start:0;z-index:4}
+.hrs{position:sticky;inset-inline-start:0;z-index:2;background:var(--bg);height:calc(1020*var(--p))}.hrs span{position:absolute;inset-inline-end:6px;translate:0 -50%;font-size:12px;color:var(--dim)}
+.col{position:relative;height:calc(1020*var(--p));border-inline-start:1px solid var(--line);background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px calc(60*var(--p)))}.col.drop{background-color:var(--soft)}
+.ev{position:absolute;border-radius:7px;padding:3px 6px 2px 8px;font-size:13px;line-height:1.3;overflow:hidden;background:var(--s);border-inline-start:4px solid #d0301c;cursor:grab;user-select:none;text-align:start;min-height:0}.ev[data-c=f]{background:var(--f);border-color:#e07a10}.ev[data-c=b]{background:var(--b);border-color:#1779ba}.ev.fix{background:var(--x);border-color:var(--dim)}.ev b{display:block;padding-inline-end:20px}.ev .w{color:var(--red);font-weight:700}.ev .rs{position:absolute;inset:auto 0 0;height:10px;cursor:ns-resize;touch-action:none}.ev .grip{position:absolute;top:0;inset-inline-end:0;min-height:30px;width:30px;font-size:15px}.ev:focus-visible{z-index:2}
+.mv{position:absolute;inset-inline:8px 2px;font-size:11.5px;line-height:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shade{position:absolute;inset-inline:2px;border:2px dashed var(--red);border-radius:7px;font-size:13px;font-weight:700;padding:2px 6px;pointer-events:none;z-index:2;background:color-mix(in srgb,var(--bg) 60%,transparent)}
+#ghost{position:fixed;z-index:50;pointer-events:none;background:var(--bg);border:2px solid var(--red);border-radius:10px;padding:6px 12px;font-weight:700;box-shadow:var(--sh);max-width:220px;translate:-20px -50%}
+#tray{position:fixed;z-index:40;inset:auto 0 0;background:var(--bg);box-shadow:0 -2px 12px rgb(0 0 0/.3);padding:10px;display:flex;gap:8px;overflow-x:auto}#tray div{flex:1 0 64px;min-height:64px;display:grid;place-items:center;text-align:center;font-size:14px;line-height:1.3;border:2px dashed var(--edge);border-radius:10px}#tray div.drop{background:var(--red);color:var(--on);border-style:solid}
+#toast{position:fixed;z-index:60;left:50%;bottom:24px;translate:-50% 0;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 10px 8px 18px;display:flex;align-items:center;gap:12px;max-width:min(560px,94vw);box-shadow:var(--sh)}#toast button{background:none;color:inherit;font-weight:700;text-decoration:underline;padding:4px 10px;flex:none}
+/* 每段路程、附近美食 */
+.lg{display:block;width:100%;text-align:start;padding:10px 14px;line-height:1.45}.lg b{display:block;font-size:15px}.lm{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:var(--dim)}.lm .w{color:var(--red);font-weight:700}.lg:hover b{text-decoration:underline}.lgs{display:grid;gap:8px;margin:10px 0 4px}
+.nb{margin-top:14px}.nb h4{margin:0;font-size:15px}.nb ul{list-style:none;margin:2px 0 6px;padding:0}.ni{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;min-height:48px}.ni>div{flex:1}.ni .nm{background:none;padding:0;min-height:28px;text-align:start;font-weight:700;line-height:1.35}.ni .nm:hover{text-decoration:underline}.ni small{display:block;line-height:1.4;font-size:13.5px}.ni>a{flex:none;font-size:14px;padding:8px 4px}.ni.on{background:linear-gradient(90deg,var(--soft),transparent)}
+.nbli{padding:0 0 6px 32px;border-bottom:1px solid var(--line)}.nbli .nb{margin-top:4px}.nbli .nb button[data-nbm]{background:none;padding:0;color:var(--red);text-decoration:underline;text-underline-offset:3px;font-size:14px}.nbli .ni:last-child{border-bottom:0}
+button.mv{min-height:0;height:15px;padding:0;background:none;border-radius:0;text-align:start;text-decoration:underline;text-underline-offset:2px}
+/* 路線面板與導航 */
+#dir{position:absolute;z-index:6;left:10px;top:10px;bottom:10px;width:min(390px,calc(100% - 20px));background:var(--bg);border-radius:14px;box-shadow:var(--sh);padding:16px;overflow-y:auto}#dir h2{font-size:21px}#dir h3{margin-top:16px;font-size:16px}
+.seg{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:14px;color:var(--dim)}.seg button{min-height:40px;width:40px;padding:0;font-size:20px}.seg span{flex:1;text-align:center}.seg button:disabled,#go button:disabled{opacity:.35;cursor:default}
+.od{display:flex;align-items:center;gap:8px;margin:10px 0}.od>div{flex:1;display:grid;gap:6px}.od label{display:grid;grid-template-columns:2.4em minmax(0,1fr);align-items:center;font-size:14px;color:var(--dim)}.od select{width:100%;color:var(--ink)}.od>button{width:44px;padding:0;font-size:18px}
+.ms{display:grid;gap:6px;margin:10px 0}.ms button{display:grid;grid-template-columns:4em 6.6em minmax(0,1fr) auto auto;gap:0 6px;align-items:center;text-align:start;padding:6px 12px;font-size:15px}.ms .t{font-weight:700}.ms small{color:inherit}.ms em{font-style:normal;font-size:12px;border:1px solid currentColor;border-radius:4px;padding:0 4px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.legs,.st,.gox{list-style:none;margin:0;padding:0}.legs>li{border-top:1px solid var(--line);padding:10px 0;line-height:1.5}.legs>li>b{display:block}.legs small{display:block}.ln{display:inline-block;border-inline-start:6px solid var(--c);background:var(--soft);border-radius:4px;padding:1px 8px;font-weight:700;font-size:15px}
+.st li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;font-size:15px}.st i{font-style:normal;font-weight:900;text-align:center;background:var(--soft);border-radius:6px;line-height:26px;font-size:14px}.gox li{padding:4px 0;font-size:15px}
+#go{position:absolute;inset:0;z-index:7;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:10px;gap:10px}#go>*{pointer-events:auto;border-radius:14px;box-shadow:var(--sh)}
+.now{background:#0b5d3b;color:#fff;display:flex;gap:14px;align-items:center;padding:14px 16px;max-width:560px}.now i{font-style:normal;font-size:34px;font-weight:900;line-height:1;flex:none;min-width:36px;text-align:center}.now b{display:block;font-size:20px;line-height:1.3}.now span{display:block;font-size:16px}.now small{color:#d5efe2;display:block}
+.ctl{background:var(--bg);padding:10px 14px;max-width:560px}.ctl p{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}.ctl p b{font-size:20px}.ctl div{display:flex;flex-wrap:wrap;gap:6px}.ctl button{flex:1 1 auto;padding:6px 10px}
+[data-dir] .top,[data-dir] #card{display:none}[data-go] #tilt,[data-go] .maplibregl-ctrl-bottom-left,[data-go] .maplibregl-ctrl-bottom-right{display:none}
+#mapbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:5;background:var(--bg)}
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;width:min(480px,94vw);max-height:90vh;overflow:auto;box-shadow:var(--sh)}dialog::backdrop{background:rgb(0 0 0/.45)}dialog h2{font-size:22px;padding-inline-end:36px}.form{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}.form label{display:grid;gap:4px;font-size:14px;color:var(--dim)}.form input,.form select{color:var(--ink)}.form input[type=number]{width:96px}
+@media(min-width:900px){
+ #app{display:grid;height:100dvh;grid-template:minmax(0,1fr)/minmax(400px,34%) minmax(0,1fr)}#side{overflow-y:auto;padding:24px 28px 48px}#mapbox{height:auto;min-height:0;order:0;grid-column:2}
+ [data-mode=plan]#app{grid-template:minmax(200px,40%) minmax(0,1fr)/minmax(390px,29%) minmax(0,1fr)}[data-mode=plan] #side{grid-row:1/3;grid-column:1}[data-mode=plan] #mapbox{grid-row:1;grid-column:2}[data-mode=plan] #cal{grid-row:2;grid-column:2;display:flex;flex-direction:column;padding:0}
+ [data-dir][data-mode=plan]#app{grid-template:minmax(0,1fr)/minmax(390px,29%) minmax(0,1fr)}[data-dir][data-mode=plan] #side,[data-dir][data-mode=plan] #mapbox{grid-row:1}[data-dir] #cal{display:none!important}
+ #mapbox iframe{left:410px;width:calc(100% - 410px)}
+ .gridwrap{flex:1}.dtabs{display:none}.hotel,.tabs,.days,.filter{margin-inline:-28px;padding-inline:28px}.top>div:first-child{max-width:420px}h1{font-size:32px}
+}
+@media(max-width:899px){[data-dir] #mapbox,[data-mode=plan][data-dir] #mapbox{position:fixed;inset:0;height:auto;z-index:30}body:has([data-dir]){overflow:hidden}#dir{inset:auto 0 0;width:auto;max-height:58%;border-radius:16px 16px 0 0;padding:12px 16px 20px}[data-dir] #tilt,[data-dir] .maplibregl-ctrl-bottom-left,[data-dir] .maplibregl-ctrl-bottom-right{display:none}#mapbox iframe{height:42%}
+.col:not(.cur),.dh:not(.cur):not(.corner){display:none}.gh,.gb{grid-template-columns:44px minmax(0,1fr)}.gin{min-width:0}.gridwrap{max-height:74vh}[data-mode=plan] #mapbox{height:38vh;min-height:270px}#cal{margin:18px -16px 0;border-block:1px solid var(--line)}}
+</style></head><body>
+<div id="app" data-mode="explore">
+<main id="side"><h1>全日本旅遊地圖導覽</h1><p class="dim" style="margin-top:6px">2027 年 5 月從桃園出發，每個景點都有附近美食和多種交通方式，可以排進時間表，也能在地圖上看路線。</p>
+<div class="modes" role="group" aria-label="模式"><button data-mode="explore" aria-pressed="true">看各區</button><button data-mode="plan" aria-pressed="false">我的行程</button></div>
+<div id="view">載入行程中…</div>
+<footer>價格為 2026 年 12 月查詢的參考價，未含住宿稅、餐費與購物。飯店是未指定日期的最低價，五月緩衝百分比是本頁自行加上的估計。標「概估」的金額和標「時間待確認」的營業時間還沒對過來源，出發前請向官網確認。停留時間是本頁自行估計。<br>路線與導航由本頁用街道和鐵路資料計算，沒有即時班次、路況、施工和單行道資訊；時間是估計，電車票價依各家 2026 年 4 月票價表推算，計程車依當地起跳價推算，公車只有站牌位置，沒有路線與時刻。實際出發請以 Google 地圖或業者公告為準。<br>各景點的附近美食多數取自公開圖資，沒有價格與營業時間，也可能已經歇業，去之前請先確認。4 月 29 日到 5 月 5 日是黃金週，機票與房價通常比較高，建議避開。<br>美食照片是同類料理的示意圖，不是該店實拍。部分店家在地圖上只精確到町丁目，請以地址為準。<br>街道圖資：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>、<a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps Foundation</a>。縣界：dataofjapan/land（地球地圖日本，國土地理院）。座標：Wikidata、<a href="https://github.com/geolonia/japanese-addresses" target="_blank" rel="noopener">geolonia/japanese-addresses</a>（CC BY 4.0）。車站與路線順序：<a href="https://github.com/Seo-4d696b75/station_database" target="_blank" rel="noopener">station_database</a>（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>，經挑選與換算）。照片：Wikimedia Commons，作者與授權標於各圖下方。</footer></main>
+<section id="mapbox" aria-label="地圖"><div id="map"></div>
+<div class="top"><div><input id="q" type="search" placeholder="搜尋景點、餐廳、商場、車站" aria-label="搜尋地點" autocomplete="off"><ul id="hits" hidden></ul></div><div class="chips" id="chips" role="group" aria-label="地圖顯示"></div></div>
+<div id="card" hidden></div><section id="dir" hidden aria-label="路線"></section><section id="go" hidden aria-label="導航" aria-live="polite"></section><div id="busy" hidden>載入街道中…</div><button id="tilt" aria-pressed="false" title="立體建物">3D</button>
+<div class="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>、<a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture</a></div></section>
+<section id="cal" aria-label="時間表" hidden></section>
+</div>
+<dialog id="dlg" aria-label="地點詳細資料"></dialog><div id="tray" hidden></div><div id="toast" role="status" hidden></div>
+<script src="config.js"></script>
+<script src="maplibre-gl.js"></script>
+<script src="map.js"></script>
+<script src="route.js"></script>
+<script src="app.js"></script>
+</body></html>
