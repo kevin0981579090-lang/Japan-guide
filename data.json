@@ -136,8 +136,8 @@
       "n": "小樽天狗山",
       "j": "天狗山",
       "ll": [
-       43.165,
-       140.96
+       43.17799,
+       140.97487
       ],
       "d": "搭纜車上山看石狩灣與小樽夜景。",
       "note": "成人纜車來回",
@@ -606,12 +606,12 @@
     "access": "JR 札幌站南口步行約 1 分鐘",
     "p3": 10890,
     "ll": [
-     43.06605,
-     141.34983
+     43.06606,
+     141.34988
     ],
     "src": "https://www.jtb.co.jp/kokunai-hotel/list/0110005/feature/3p_room/",
     "note": "1 室 3 人",
-    "ex": 0,
+    "ex": 1,
     "id": "sapporo-h2"
    },
    {
@@ -667,10 +667,10 @@
     "x": "雞腿湯咖哩",
     "p": "¥1,400–2,200",
     "s": "v",
-    "addr": "北海道札幌市中央区南三条東2",
+    "addr": "北海道札幌市中央区南3条東2-6-1",
     "ll": [
-     43.05676,
-     141.35489
+     43.05814,
+     141.36009
     ],
     "h": "午餐與晚餐",
     "u": "https://dishtsai.com/sapporo-food/",
@@ -818,8 +818,8 @@
     "s": "v",
     "addr": "北海道札幌市中央区南三条西3",
     "ll": [
-     43.05679,
-     141.35381
+     43.05652,
+     141.35393
     ],
     "h": "傍晚到深夜",
     "u": "https://dishtsai.com/sapporo-food/",
@@ -829,7 +829,7 @@
      "lic": "CC BY 2.5",
      "page": "https://commons.wikimedia.org/wiki/File:151010_Sapporo_ramen_at_Susukino_Sapporo_Hokkaido_Japan01s.jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "sapporo-f3",
     "rv": {
      "m": [
@@ -1896,12 +1896,12 @@
     "access": "JR 仙台站西口步行約 3 分鐘",
     "p3": 18300,
     "ll": [
-     38.26451,
-     140.88214
+     38.2636,
+     140.88116
     ],
     "src": "https://www.jtb.co.jp/kokunai-hotel/list/04100/feature/3p_room/",
     "note": "1 室 3 人",
-    "ex": 0,
+    "ex": 1,
     "id": "sendai-h2"
    },
    {
@@ -1911,12 +1911,12 @@
     "access": "JR 仙台站東口步行約 4 分鐘",
     "p3": 20400,
     "ll": [
-     38.25902,
-     140.88487
+     38.25788,
+     140.88538
     ],
     "src": "https://www.jtb.co.jp/kokunai-hotel/list/04100/feature/3p_room/",
     "note": "1 室 3 人",
-    "ex": 0,
+    "ex": 1,
     "id": "sendai-h3"
    },
    {
@@ -1959,8 +1959,8 @@
     "s": "v",
     "addr": "宮城県仙台市青葉区一番町3-8-14",
     "ll": [
-     38.26111,
-     140.87278
+     38.2613,
+     140.87233
     ],
     "h": "11:30–14:30、17:00–22:30",
     "u": "https://todolist-japan.com/zh/sendai-food-guide/",
@@ -1970,7 +1970,7 @@
      "lic": "Public domain",
      "page": "https://commons.wikimedia.org/wiki/File:Gyutan_teishoku.JPG"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "sendai-f1",
     "rv": {
      "m": [
@@ -2130,8 +2130,8 @@
     "s": "v",
     "addr": "宮城県仙台市青葉区錦町1-2-10",
     "ll": [
-     38.2688,
-     140.87698
+     38.26736,
+     140.87692
     ],
     "h": "11:30–14:30、17:30–20:30，週三公休",
     "u": "https://todolist-japan.com/zh/sendai-food-guide/",
@@ -2141,7 +2141,7 @@
      "lic": "CC BY-SA 2.0",
      "page": "https://commons.wikimedia.org/wiki/File:Hiyashi_chuka_by_woinary_at_551_Horai_in_Osaka_Intl_Airport.jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "sendai-f4",
     "rv": {
      "m": [],
@@ -2185,8 +2185,8 @@
     "s": "v",
     "addr": "宮城県仙台市青葉区一番町2-2-11",
     "ll": [
-     38.25796,
-     140.87255
+     38.25864,
+     140.87512
     ],
     "h": "11:00–21:00",
     "u": "https://todolist-japan.com/zh/sendai-food-guide/",
@@ -2343,8 +2343,8 @@
     "j": "エスパル (商業施設)",
     "addr": "宮城県仙台市青葉区中央1-1-1",
     "ll": [
-     38.25926,
-     140.88203
+     38.25887,
+     140.88152
     ],
     "h": "以官網為準",
     "x": "直通仙台站，伴手禮與牛舌店",
@@ -2356,7 +2356,7 @@
      "lic": "CC0",
      "page": "https://commons.wikimedia.org/wiki/File:S-PAL_Sendai_Main_Building_20261228.jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "sendai-b2",
     "o": [
      [
@@ -2373,8 +2373,8 @@
     "j": "仙台パルコ",
     "addr": "宮城県仙台市青葉区中央1-2-3",
     "ll": [
-     38.25903,
-     140.87972
+     38.26197,
+     140.88152
     ],
     "h": "以官網為準",
     "x": "仙台站前，流行品牌與動漫周邊",
@@ -2403,8 +2403,8 @@
     "j": "藤崎",
     "addr": "宮城県仙台市青葉区一番町3-2-17",
     "ll": [
-     38.26111,
-     140.87278
+     38.26008,
+     140.87292
     ],
     "h": "以官網為準",
     "x": "在地老牌百貨，精品與食品館",
@@ -2416,7 +2416,7 @@
      "lic": "CC BY-SA 4.0",
      "page": "https://commons.wikimedia.org/wiki/File:Fujisaki_Department_Store_main_building_2022.jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "sendai-b4",
     "o": [
      [
@@ -3321,8 +3321,8 @@
     "s": "e",
     "addr": "石川県金沢市片町1-10-3",
     "ll": [
-     36.55996,
-     136.65326
+     36.55882,
+     136.65282
     ],
     "h": "16:00–22:00，週日公休",
     "u": "https://hokuriku.letsgojp.com/archives/583179/",
@@ -3332,7 +3332,7 @@
      "lic": "CC BY 2.0",
      "page": "https://commons.wikimedia.org/wiki/File:Oden_by_Mori_Chan.jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "kanazawa-f4",
     "rv": {
      "m": [
@@ -3493,8 +3493,8 @@
     "j": "大和 (百貨店)",
     "addr": "石川県金沢市香林坊1-1-1",
     "ll": [
-     36.56345,
-     136.65412
+     36.56277,
+     136.65405
     ],
     "h": "約 10:00–19:00",
     "x": "精品、化妝品與地下食品館",
@@ -3506,7 +3506,7 @@
      "lic": "CC BY-SA 3.0",
      "page": "https://commons.wikimedia.org/wiki/File:Kohrinbo_ATRIO.JPG"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "kanazawa-b3",
     "o": [
      [
@@ -4234,12 +4234,12 @@
     "access": "JR 上野站入谷口步行約 4 分鐘",
     "p3": 12733,
     "ll": [
-     35.7155,
-     139.7795
+     35.71596,
+     139.78039
     ],
     "src": "https://hotel.travel.rakuten.co.jp/hotelinfo/plan/151067",
     "note": "2 室：雙人房 ¥6,613＋單人房 ¥6,120。查到的房型最多住 2 人",
-    "ex": 0,
+    "ex": 1,
     "id": "tokyo-h2"
    },
    {
@@ -4249,12 +4249,12 @@
     "access": "JR 上野站步行約 1 分鐘",
     "p3": 15750,
     "ll": [
-     35.71588,
-     139.77926
+     35.7128,
+     139.7776
     ],
     "src": "https://www.jtb.co.jp/kokunai-hotel/list/130301/feature/3p_room/",
     "note": "1 室 3 人",
-    "ex": 0,
+    "ex": 1,
     "id": "tokyo-h3"
    },
    {
@@ -4264,12 +4264,12 @@
     "access": "JR 上野站步行約 2 分鐘",
     "p3": 20790,
     "ll": [
-     35.71588,
-     139.77926
+     35.71355,
+     139.77817
     ],
     "src": "https://www.jtb.co.jp/kokunai-hotel/list/130301/feature/3p_room/",
     "note": "1 室 3 人",
-    "ex": 0,
+    "ex": 1,
     "id": "tokyo-h4"
    },
    {
@@ -4297,8 +4297,8 @@
     "s": "v",
     "addr": "東京都台東区上野6-11-15",
     "ll": [
-     35.70923,
-     139.77538
+     35.71136,
+     139.77485
     ],
     "h": "11:00–22:30",
     "u": "https://bobbytravel.tw/tokyo-food/",
@@ -4308,7 +4308,7 @@
      "lic": "CC BY 2.5",
      "page": "https://commons.wikimedia.org/wiki/File:Tokyo_Chikuyotei_Unadon01s2100.jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "tokyo-f1",
     "rv": {
      "m": [
@@ -4356,8 +4356,8 @@
     "s": "e",
     "addr": "東京都中央区築地4-11-9",
     "ll": [
-     35.66616,
-     139.76894
+     35.66596,
+     139.77068
     ],
     "h": "24 小時",
     "u": "https://bobbytravel.tw/tokyo-food/",
@@ -4406,8 +4406,8 @@
     "s": "v",
     "addr": "東京都台東区浅草1-38-10",
     "ll": [
-     35.71228,
-     139.79491
+     35.71273,
+     139.79558
     ],
     "h": "約 11:00–20:00",
     "u": "https://www.gltjp.com/ja/directory/item/10627/",
@@ -4417,7 +4417,7 @@
      "lic": "CC BY-SA 3.0",
      "page": "https://commons.wikimedia.org/wiki/File:Tendon.jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "tokyo-f3",
     "rv": {
      "m": [],
@@ -4460,8 +4460,8 @@
     "s": "v",
     "addr": "東京都台東区上野4-5-1",
     "ll": [
-     35.70939,
-     139.77388
+     35.70895,
+     139.77368
     ],
     "h": "11:00–15:00、17:00–21:00",
     "u": "https://irohameguri.jp/food/yamabe-ueno/",
@@ -4471,7 +4471,7 @@
      "lic": "CC BY-SA 4.0",
      "page": "https://commons.wikimedia.org/wiki/File:Tonkatsu_of_Kimukatsu.jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "tokyo-f4",
     "o": [
      [
@@ -5517,12 +5517,12 @@
     "access": "地下鐵伏見站步行約 5 分鐘",
     "p3": 11811,
     "ll": [
-     35.16543,
-     136.89491
+     35.16671,
+     136.89435
     ],
     "src": "https://www.jtb.co.jp/kokunai-hotel/list/2301/feature/3p_room/",
     "note": "1 室 3 人",
-    "ex": 0,
+    "ex": 1,
     "id": "nagoya-h1"
    },
    {
@@ -5577,12 +5577,12 @@
     "access": "JR 名古屋站樓上",
     "p3": 49500,
     "ll": [
-     35.17078,
-     136.88249
+     35.17076,
+     136.88272
     ],
     "src": "https://www.jtb.co.jp/kokunai-hotel/list/2301/feature/3p_room/",
     "note": "1 室 3 人",
-    "ex": 0,
+    "ex": 1,
     "id": "nagoya-h5"
    }
   ],
@@ -5595,8 +5595,8 @@
     "s": "v",
     "addr": "愛知県名古屋市熱田区神宮2-10-26",
     "ll": [
-     35.12008,
-     136.90706
+     35.12188,
+     136.90887
     ],
     "h": "11:30–14:30、16:30–20:30，週一、二公休",
     "u": "https://www.jalan.net/news/article/270737/",
@@ -5659,8 +5659,8 @@
     "s": "v",
     "addr": "愛知県名古屋市中区大須3-6-18",
     "ll": [
-     35.1601,
-     136.90391
+     35.16179,
+     136.90599
     ],
     "h": "約 11:00–21:00",
     "u": "https://r.gnavi.co.jp/58707y710000/menu2/",
@@ -5670,7 +5670,7 @@
      "lic": "CC BY-SA 4.0",
      "page": "https://commons.wikimedia.org/wiki/File:Misokatsu_Teishoku_20200328-02.jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "nagoya-f2",
     "rv": {
      "m": [
@@ -5730,8 +5730,8 @@
     "s": "v",
     "addr": "愛知県名古屋市中区栄4-9-6",
     "ll": [
-     35.16979,
-     136.91804
+     35.16797,
+     136.91338
     ],
     "h": "傍晚到深夜",
     "u": "https://www.jalan.net/news/article/270737/",
@@ -5897,8 +5897,8 @@
     "s": "v",
     "addr": "愛知県名古屋市中区錦3-6-17",
     "ll": [
-     35.16724,
-     136.90819
+     35.1722,
+     136.90718
     ],
     "h": "11:00–19:30",
     "u": "https://ameblo.jp/yhandmeid/entry-12961367872.html",
@@ -5974,8 +5974,8 @@
     "j": "ラシック",
     "addr": "愛知県名古屋市中区栄3-6-1",
     "ll": [
-     35.16421,
-     136.91058
+     35.16748,
+     136.90768
     ],
     "h": "11:00–21:00",
     "x": "設計師品牌與午餐選擇多",
@@ -6004,8 +6004,8 @@
     "j": "ザ・ランドマーク名古屋栄",
     "addr": "愛知県名古屋市中区錦3-25-1",
     "ll": [
-     35.17044,
-     136.90679
+     35.16959,
+     136.90724
     ],
     "h": "10:00–20:00，餐廳到 23:00",
     "x": "2026 年 6 月新開，精品與影城",
@@ -6017,7 +6017,7 @@
      "lic": "CC BY-SA 4.0",
      "page": "https://commons.wikimedia.org/wiki/File:The_Landmark_Nagoya_Sakae_-_2.jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "nagoya-b3",
     "o": [
      [
@@ -6064,8 +6064,8 @@
     "j": "イオンモール Nagoya Noritake Garden",
     "addr": "愛知県名古屋市西区則武新町3-1-17",
     "ll": [
-     35.1811,
-     136.87959
+     35.18004,
+     136.88039
     ],
     "h": "10:00–21:00",
     "x": "超市與平價品牌，就在則武之森旁",
@@ -6915,8 +6915,8 @@
     "s": "v",
     "addr": "大阪府大阪市阿倍野区阿倍野筋1-2-34",
     "ll": [
-     34.64221,
-     135.51402
+     34.64507,
+     135.51372
     ],
     "h": "11:00–22:00，週三、五、六到 23:00",
     "u": "https://todolist-japan.com/zh/osaka-food-guide/",
@@ -7042,8 +7042,8 @@
     "s": "v",
     "addr": "大阪府大阪市中央区難波3-1-34",
     "ll": [
-     34.66606,
-     135.50159
+     34.66634,
+     135.50266
     ],
     "h": "11:00–19:45，週一公休",
     "u": "https://todolist-japan.com/zh/osaka-food-guide/",
@@ -7053,7 +7053,7 @@
      "lic": "CC0",
      "page": "https://commons.wikimedia.org/wiki/File:Beef_curry_rice_003.jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "osaka-f4",
     "rv": {
      "m": [],
@@ -7152,8 +7152,8 @@
     "s": "v",
     "addr": "大阪府大阪市北区角田町9-20",
     "ll": [
-     34.70475,
-     135.49069
+     34.70366,
+     135.49812
     ],
     "h": "11:45–21:15，週日公休",
     "u": "https://todolist-japan.com/zh/osaka-food-guide/",
@@ -8161,12 +8161,12 @@
     "access": "JR 廣島站步行約 8 分鐘",
     "p3": 18690,
     "ll": [
-     34.39496,
-     132.47169
+     34.39436,
+     132.47154
     ],
     "src": "https://www.jtb.co.jp/kokunai-hotel/list/3410004/feature/3p_room/",
     "note": "1 室 3 人",
-    "ex": 0,
+    "ex": 1,
     "id": "hiroshima-h4"
    },
    {
@@ -8194,8 +8194,8 @@
     "s": "v",
     "addr": "広島県広島市中区新天地5-13",
     "ll": [
-     34.39154,
-     132.46246
+     34.39133,
+     132.46191
     ],
     "h": "各店不同，只收現金",
     "u": "https://carolblog.tw/hiroshima/",
@@ -8205,7 +8205,7 @@
      "lic": "CC BY-SA 2.0",
      "page": "https://commons.wikimedia.org/wiki/File:%E5%BA%83%E5%B3%B6%E7%84%BC_(1798886657).jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "hiroshima-f1",
     "rv": {
      "m": [],
@@ -8241,10 +8241,10 @@
     "x": "生蠔與炸牡蠣",
     "p": "生蠔 2 顆 ¥500",
     "s": "v",
-    "addr": "広島県広島市中区立町1-1",
+    "addr": "広島県広島市中区立町5-7",
     "ll": [
-     34.39382,
-     132.461
+     34.39343,
+     132.46133
     ],
     "h": "晚間營業",
     "u": "https://carolblog.tw/hiroshima/",
@@ -8254,7 +8254,7 @@
      "lic": "CC BY-SA 3.0",
      "page": "https://commons.wikimedia.org/wiki/File:Oyster(L).jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "hiroshima-f2",
     "rv": {
      "m": [
@@ -8360,8 +8360,8 @@
     "s": "v",
     "addr": "広島県尾道市土堂2-8-16",
     "ll": [
-     34.40832,
-     133.20176
+     34.40765,
+     133.20168
     ],
     "h": "以現場公告為準",
     "u": "https://todolist-japan.com/zh/hiroshima-food-guide/",
@@ -8371,7 +8371,7 @@
      "lic": "CC BY-SA 3.0",
      "page": "https://commons.wikimedia.org/wiki/File:Onomochiramen2222333.jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "hiroshima-f4",
     "rv": {
      "m": [
@@ -8413,7 +8413,7 @@
     "x": "吳市老食堂定食",
     "p": "¥1,000–1,999",
     "s": "v",
-    "addr": "広島県呉市中通1-1",
+    "addr": "広島県呉市中央1-9-3",
     "ll": [
      34.24443,
      132.55868
@@ -9440,8 +9440,8 @@
     "s": "v",
     "addr": "香川県高松市栗林町1-18-8",
     "ll": [
-     34.32932,
-     134.04483
+     34.32726,
+     134.04527
     ],
     "h": "9:30–14:30，週日公休",
     "u": "https://shikoku.letsgojp.com/archives/603192/",
@@ -9451,7 +9451,7 @@
      "lic": "CC BY 2.0",
      "page": "https://commons.wikimedia.org/wiki/File:Kama-age_sanuki_udon_by_sekido_in_Takamatsu,_Kagawa.jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "takamatsu-f3",
     "rv": {
      "m": [
@@ -9500,8 +9500,8 @@
     "s": "v",
     "addr": "香川県高松市古馬場町9-34",
     "ll": [
-     34.34252,
-     134.05188
+     34.34232,
+     134.05254
     ],
     "h": "20:00 到隔日 2:00，週日公休",
     "u": "https://shikoku.letsgojp.com/archives/603192/",
@@ -9511,7 +9511,7 @@
      "lic": "CC BY-SA 2.0",
      "page": "https://commons.wikimedia.org/wiki/File:Udon_noodle_in_curry_soup_(4316164692).jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "takamatsu-f4",
     "rv": {
      "m": [
@@ -9632,8 +9632,8 @@
     "s": "v",
     "addr": "香川県高松市牟礼町原631-7",
     "ll": [
-     34.32247,
-     134.15326
+     34.33374,
+     134.15741
     ],
     "h": "11:00–14:00，假日到 15:00",
     "u": "https://shikoku.letsgojp.com/archives/603192/",
@@ -9643,7 +9643,7 @@
      "lic": "CC BY-SA 4.0",
      "page": "https://commons.wikimedia.org/wiki/File:Kaisendon.jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "takamatsu-f6",
     "o": [
      [
@@ -10447,12 +10447,12 @@
     "access": "JR 博多站步行約 5 分鐘",
     "p3": 18630,
     "ll": [
-     33.59154,
-     130.41598
+     33.59159,
+     130.41597
     ],
     "src": "https://www.jtb.co.jp/kokunai-hotel/list/4013004/feature/3p_room/",
     "note": "1 室 3 人",
-    "ex": 0,
+    "ex": 1,
     "id": "fukuoka-h2"
    },
    {
@@ -10510,8 +10510,8 @@
     "s": "v",
     "addr": "福岡県福岡市博多区博多駅中央街1-1",
     "ll": [
-     33.58978,
-     130.42059
+     33.59126,
+     130.42142
     ],
     "h": "11:00–23:00",
     "u": "https://kyushu.letsgojp.com/archives/603822/",
@@ -10521,7 +10521,7 @@
      "lic": "CC BY-SA 3.0",
      "page": "https://commons.wikimedia.org/wiki/File:Hakatara-men.jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "fukuoka-f1",
     "rv": {
      "m": [
@@ -10569,8 +10569,8 @@
     "s": "v",
     "addr": "福岡県福岡市博多区博多駅東2-9-20",
     "ll": [
-     33.5885,
-     130.42488
+     33.58776,
+     130.42548
     ],
     "h": "平日 17:00–24:00，假日有午餐",
     "u": "https://kyushu.letsgojp.com/archives/603822/",
@@ -10580,7 +10580,7 @@
      "lic": "CC BY-SA 3.0",
      "page": "https://commons.wikimedia.org/wiki/File:Motsunabe.jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "fukuoka-f2",
     "rv": {
      "m": [
@@ -10857,8 +10857,8 @@
     "j": "三井ショッピングパーク ららぽーと福岡",
     "addr": "福岡県福岡市博多区那珂6-23-1",
     "ll": [
-     33.56509,
-     130.43971
+     33.56492,
+     130.44017
     ],
     "h": "10:00–21:00",
     "x": "約 220 間店，門口有等身大鋼彈",
@@ -10870,7 +10870,7 @@
      "lic": "CC BY-SA 4.0",
      "page": "https://commons.wikimedia.org/wiki/File:LaLaport_Fukuoka_FlowerPark_Entrance.jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "fukuoka-b2",
     "o": [
      [
@@ -10947,8 +10947,8 @@
     "j": "鳥栖プレミアム・アウトレット",
     "addr": "佐賀県鳥栖市弥生が丘8-1",
     "ll": [
-     33.40744,
-     130.51137
+     33.40645,
+     130.51161
     ],
     "h": "10:00–20:00",
     "x": "超過 150 間店，天神搭巴士約 45 分鐘",
@@ -11408,8 +11408,8 @@
       "n": "沖繩世界・玉泉洞",
       "j": "玉泉洞",
       "ll": [
-       26.137336,
-       127.751808
+       26.14044,
+       127.74892
       ],
       "d": "有大量鐘乳石的長洞，園內還有太鼓舞表演。",
       "note": "最後入場 16:00",
@@ -11658,12 +11658,12 @@
     "access": "國際通上，單軌美榮橋站步行約 8 分鐘",
     "p3": 14400,
     "ll": [
-     26.21726,
-     127.68484
+     26.21569,
+     127.68604
     ],
     "src": "https://www.jtb.co.jp/kokunai-hotel/list/470101/feature/3p_room/",
     "note": "1 室 3 人",
-    "ex": 0,
+    "ex": 1,
     "id": "naha-h2"
    },
    {
@@ -11703,12 +11703,12 @@
     "access": "單軌縣廳前站步行約 5 分鐘",
     "p3": 17490,
     "ll": [
-     26.21278,
-     127.68368
+     26.21436,
+     127.68251
     ],
     "src": "https://www.jtb.co.jp/kokunai-hotel/list/470101/feature/3p_room/",
     "note": "1 室 3 人",
-    "ex": 0,
+    "ex": 1,
     "id": "naha-h5"
    },
    {
@@ -11736,8 +11736,8 @@
     "s": "v",
     "addr": "沖縄県那覇市西1-7-3",
     "ll": [
-     26.21273,
-     127.67178
+     26.21297,
+     127.67223
     ],
     "h": "11:00–22:00，週三公休",
     "u": "https://okinawa.letsgojp.com/archives/582485/",
@@ -11747,7 +11747,7 @@
      "lic": "CC BY-SA 2.0",
      "page": "https://commons.wikimedia.org/wiki/File:Beef_steak_(11888070325).jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "naha-f1",
     "rv": {
      "m": [
@@ -11797,8 +11797,8 @@
     "s": "v",
     "addr": "沖縄県那覇市松尾2-8-35",
     "ll": [
-     26.21352,
-     127.68688
+     26.2153,
+     127.68788
     ],
     "h": "7:00–20:00",
     "u": "https://okinawa.letsgojp.com/archives/582485/",
@@ -11808,7 +11808,7 @@
      "lic": "CC BY 2.0",
      "page": "https://commons.wikimedia.org/wiki/File:%E3%83%9D%E3%83%BC%E3%82%AF%E3%82%BF%E3%83%9E%E3%82%B4%E3%81%8A%E3%81%AB%E3%81%8E%E3%82%8A_%E7%99%BD%E7%B1%B3_(37271579650).jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "naha-f2",
     "rv": {
      "m": [
@@ -11913,8 +11913,8 @@
     "s": "v",
     "addr": "沖縄県豊見城市瀬長174-6",
     "ll": [
-     26.1757,
-     127.642
+     26.17635,
+     127.64053
     ],
     "h": "11:00–21:00",
     "u": "https://okinawa.letsgojp.com/archives/582485/",
@@ -11924,7 +11924,7 @@
      "lic": "CC BY 3.0",
      "page": "https://commons.wikimedia.org/wiki/File:Taco_rice_-_Tokyo_area_-_November_9_2016_-_002.jpg"
     },
-    "ex": 0,
+    "ex": 1,
     "id": "naha-f4",
     "rv": {
      "m": [],
@@ -12141,8 +12141,8 @@
     "j": "サンエー浦添西海岸 PARCO CITY",
     "addr": "沖縄県浦添市西洲3-1-1",
     "ll": [
-     26.26004,
-     127.69564
+     26.26226,
+     127.69857
     ],
     "h": "10:00–22:00",
     "x": "沖繩最大級商場，可以看海用餐",
