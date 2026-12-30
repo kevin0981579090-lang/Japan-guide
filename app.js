@@ -16,10 +16,11 @@ let D = [], LK = {}, P = {}, R = null, day = 1, tab = 'day', mode = 'explore', c
 const V = { ppl: 3, cap: 50000, rate: .209, buf: 20 }, pick = {}, ap = {};
 // 我的行程：reg 區域順序、n 各區晚數、ev 已排的地點（k 是在該區的第幾天，t 開始、m 停留，單位分鐘）、fx 移動時段的開始時間、ed 使用者改過的區、man 自己排過順序、mv 各段選的走法、lk 跨區選的走法
 const blank = () => ({ reg: [], n: {}, start: '2027-05-11', ev: [], fx: {}, ed: {}, man: 0, mv: {}, lk: {} });
+const pkS = {}, own = {};      // 機加酒：區域 id → 套裝 id 或 'own'（自己查到的價格）
 const NB = {}, NBR = {};       // 景點附近的店：景點 id → [[店 id, 公尺]…]；區域 id → 店
 let T = blank(), undo = null;
-try { const o = JSON.parse(localStorage.v2 || '{}'); for (const k in V) if (o.V && k in o.V) V[k] = o.V[k]; Object.assign(pick, o.pick); Object.assign(ap, o.ap); T = { ...T, ...JSON.parse(localStorage.trip1 || '{}') } } catch { }
-const save = () => { try { localStorage.v2 = JSON.stringify({ V, pick, ap }); localStorage.trip1 = JSON.stringify(T) } catch { } };
+try { const o = JSON.parse(localStorage.v2 || '{}'); for (const k in V) if (o.V && k in o.V) V[k] = o.V[k]; Object.assign(pick, o.pick); Object.assign(ap, o.ap); Object.assign(pkS, o.pk); Object.assign(own, o.own); T = { ...T, ...JSON.parse(localStorage.trip1 || '{}') } } catch { }
+const save = () => { try { localStorage.v2 = JSON.stringify({ V, pick, ap, pk: pkS, own }); localStorage.trip1 = JSON.stringify(T) } catch { } };
 
 /* ---------- 價格 ---------- */
 const reg = id => D.find(r => r.id == id), city = id => (typeof id == 'string' ? reg(id) : id).name.split('・')[0];
@@ -27,10 +28,13 @@ const hotel = r => r.hotels.find(h => h.ja == pick[r.id]) || r.hotels[0];
 const night = h => h.p3 * Math.ceil(V.ppl / 3) * (1 + V.buf / 100);       // 三人房價為一組，每多 3 人多訂一組
 const akey = a => a.n + a.y, airs = r => r.air.o.map(a => ({ ...a, t: a.y + a.bag, key: akey(a), bus: a.bus ?? r.air.bus })).sort((x, y) => (x.s == 'm') - (y.s == 'm') || x.t - y.t);
 const air = r => airs(r).find(a => a.key == ap[r.id]) || airs(r)[0];
+// 機加酒：起價含 ng 晚，不夠的晚數用選的飯店補；沒選就是自己分開訂
+const pks = r => (r.pk?.m || []).map(x => ({ ...x, t: x.y + x.bag }));
+const pk = r => { const k = pkS[r.id], o = own[r.id]; return k == 'own' ? (o?.y > 0 ? { n: '我查到的機加酒', t: o.y, ng: o.ng ?? 6, id: 'own' } : null) : k && pks(r).find(x => x.id == k) || null };
 const sum = (d, k) => k == 'go' ? add(d.go, g => g.y) : add(d.s, s => s.p.y);
-const cost = (r, h = hotel(r), a = air(r)) => { const c = { air: a.t, bed: night(h) * 6 / V.ppl * V.rate, tix: add(r.days, d => sum(d, 's')) * V.rate, go: (add(r.days, d => sum(d, 'go')) + a.bus) * V.rate }; c.all = c.air + c.bed + c.tix + c.go; c.left = V.cap - c.all; return c };
+const cost = (r, h = hotel(r), a = air(r), k = pk(r)) => { const c = { air: k ? k.t : a.t, bed: night(h) * Math.max(0, 6 - (k ? k.ng : 0)) / V.ppl * V.rate, tix: add(r.days, d => sum(d, 's')) * V.rate, go: (add(r.days, d => sum(d, 'go')) + (k ? r.air.bus : a.bus)) * V.rate }; c.all = c.air + c.bed + c.tix + c.go; c.pk = !!k; c.left = V.cap - c.all; return c };
 const left = c => c.left < 0 ? `<span class="over">超出上限 ${nt(-c.left)}</span>` : `還剩 ${nt(c.left)}`;
-const bars = c => { const b = (n, v, k = '') => `<div class="bar ${k}"><span>${n}</span><span><i style="width:${Math.min(100, v / Math.max(V.cap, c.all) * 100)}%"></i></span><span>${nt(v)}</span></div>`; return b('機票', c.air) + b('飯店', c.bed) + b('門票', c.tix) + b('交通', c.go) + (c.left > 0 ? b('剩餘', c.left, 'left') : '') };
+const bars = c => { const b = (n, v, k = '') => `<div class="bar ${k}"><span>${n}</span><span><i style="width:${Math.min(100, v / Math.max(V.cap, c.all) * 100)}%"></i></span><span>${nt(v)}</span></div>`; return b(c.pk ? '機加酒' : '來回機票', c.air) + (c.pk && !c.bed ? '' : b(c.pk ? '另訂飯店' : '飯店', c.bed)) + b('門票', c.tix) + b('交通', c.go) + (c.left > 0 ? b('剩餘', c.left, 'left') : '') };
 const calc = () => `<div class="calc"><label>人數<input data-v="ppl" type="number" min="1" max="20" value="${V.ppl}"></label><label>每人上限（台幣）<input data-v="cap" type="number" min="1000" step="1000" value="${V.cap}"></label><label>五月房價緩衝 %<input data-v="buf" type="number" min="0" max="200" step="5" value="${V.buf}"></label><label>日圓匯率<input data-v="rate" type="number" step="0.001" min="0.05" max="1" value="${V.rate}"></label></div>`;
 
 /* ---------- 營業時間與移動 ---------- */
@@ -73,11 +77,25 @@ const rl = p => { const j = p.ja || p.j, c = city(p.r), food = p.c == 'f'; retur
 const rvw = p => { if (p.c != 'f' || p.nb) return ''; const v = p.rv; if (!v) return '<div class="rv"><p class="dim">還沒查到這家的菜單和店內環境，請先看下面的評論連結。</p></div>';
   return `<div class="rv">${v.m.length ? `<h4>菜單價格${v.d ? `<small>${E(v.d)}的價格</small>` : '<small>價格時間不明</small>'}</h4><ul class="mn">${v.m.map(([n, y]) => `<li><span>${E(n)}</span><b>${typeof y == 'number' ? yen(y) : E(y)}</b></li>`).join('')}</ul>` : ''}<h4>店內環境</h4><p>${E(v.e)}</p><h4>評價重點</h4>${v.g.length ? `<p><b class="gd">優點</b>${E(v.g.join('；'))}</p>` : ''}${v.b.length ? `<p><b class="bd">留意</b>${E(v.b.join('；'))}</p>` : ''}<p class="dim src">整理自${v.s.map(([n, u]) => link(u, E(n))).join('、')}</p></div>` };
 const media = r => { const l = (t, a) => `<h3>${t}</h3><ul class="media">${a.map(([n, u]) => `<li>${link(u, E(n))}</li>`).join('')}</ul>`; return l('YouTube 影片', r.video) + '<br>' + l('部落格與攻略', r.blog) + `<p class="links">${link(yt(city(r) + ' 自由行 2027'), '在 YouTube 找更多')}${link('https://www.google.com/search?q=' + encodeURIComponent(city(r) + ' 自由行 五月 遊記'), '找更多五月遊記')}</p>` };
-function flyRow(r, a) { const c = cost(r, hotel(r), a); return `<label class="opt"><input type="radio" name="a" value="${E(a.key)}" ${a.key == air(r).key ? 'checked' : ''}><b>${E(a.n)}${a.s == 'm' ? '<span class="est">未指定日期</span>' : ''}</b><b class="r">${nt(a.t)}</b><span class="m"><small>桃園–${E((a.ap || r.air.to))}來回，${a.s == 'm' ? '這條航線的中等價位，不是五月報價' : E(a.d)}</small><small>${a.bag ? `票價 ${nt(a.y)}，加 20 公斤行李約 ${nt(a.bag)}` : '票價含託運行李'}。每人總花費 ${nt(c.all)}${c.left < 0 ? '，<span class="over">超出上限</span>' : ''} ${link(a.u, '來源')}</small></span></label>` }
-function money() {
-  if (!$('sum') || !R) return; const c = cost(R), A = airs(R).map(a => a.n.startsWith('長榮航空（松山') ? a : a), n = 5;
-  $('sum').innerHTML = `<p class="big">每人 ${nt(c.all)}</p><p>${left(c)}${c.left > 0 ? '，可以用在吃和買' : ''}</p><p class="dim">${V.ppl} 人合計 ${nt(c.all * V.ppl)}，每人上限 ${nt(V.cap)}</p>${bars(c)}`;
-  $('fly').innerHTML = `<legend>選機票（${A.length} 個選項）</legend><p class="dim">每人來回價，已含廉航行李費的估計。機票隨時變動，出發前請重查。</p>${A.slice(0, n).map(a => flyRow(R, a)).join('')}${A.length > n ? `<details ${A.slice(n).some(a => a.key == air(R).key) || open.air ? 'open' : ''}><summary>其他 ${A.length - n} 個航班</summary>${A.slice(n).map(a => flyRow(R, a)).join('')}</details>` : ''}<p class="dim" style="margin-top:8px">機場到市區來回約 ${yen(air(R).bus)}${est(R.air.bs)}，已算進交通。</p>`;
+// 「2027/5/9–5/16」寫成去程與回程日期
+const legD = d => { const m = /^(\d+)\/(\d+\/\d+)–(\d+\/\d+)$/.exec(d); return m ? `${m[1]} 年 ${m[2]} 去、${m[3]} 回` : E(d) };
+// 機加酒區塊：可選的套裝（適用期間含五月）、自己查到的價格、查價連結、其他網站參考價
+const plus = (d, n) => { const [y, m, a] = d.split('-').map(Number), t = new Date(y, m - 1, a + n), z = x => String(x).padStart(2, '0'); return t.getFullYear() + z(t.getMonth() + 1) + z(t.getDate()) };
+function bunRow(r, x) { const c = cost(r, hotel(r), air(r), x), f = 6 - x.ng; return `<label class="opt"><input type="radio" name="p" value="${E(x.id)}" ${pk(r)?.id == x.id ? 'checked' : ''}><b>${E(x.n)}<span class="est">含 ${x.ng} 晚</span></b><b class="r">${nt(x.t)} 起</b><span class="m"><small>${E(x.h)}${x.x ? '。' + E(x.x) : ''}。最晚 ${E(x.w)} 出發</small><small>${x.bag ? `套裝 ${nt(x.y)}，加來回 20 公斤行李約 ${nt(x.bag)}。` : ''}${f ? `另外 ${f} 晚用你選的飯店算，` : ''}每人總花費 ${nt(c.all)} 起${c.left < 0 ? '，<span class="over">超出上限</span>' : ''} ${link(x.u, '到可樂旅遊查五月價格')}</small></span></label>` }
+function pkgBox() {
+  const p = R.pk, el = $('pkg'); if (!p || !el) return; const A = pks(R).sort((x, y) => cost(R, hotel(R), air(R), x).all - cost(R, hotel(R), air(R), y).all), o = own[R.id] || {}, k = pk(R), s = cost(R, hotel(R), air(R), null), n = 3, more = A.slice(n), d0 = plus(T.start, 0), d1 = plus(T.start, 6), oc = o.y > 0 ? cost(R, hotel(R), air(R), { t: o.y, ng: o.ng ?? 6 }) : null;
+  el.innerHTML = `<legend>機加酒（機票加飯店套裝）</legend><p class="dim">選一個，上面的總花費就會改用套裝價來算。價格是每人起價，也就是出發期間內最便宜的日子，<b>五月通常會更貴</b>。旅行社多半以兩人一間計價，三人一間要另外問。</p>
+<label class="opt"><input type="radio" name="p" value="" ${k ? '' : 'checked'}><b>自己分開訂</b><b class="r">${nt(s.air + s.bed)}</b><span class="m"><small>${E(air(R).n)}來回機票，加${E(hotel(R).name)} 6 晚。每人總花費 ${nt(s.all)}</small></span></label>${A.slice(0, n).map(x => bunRow(R, x)).join('')}${more.length ? `<details data-open="pkm" ${open.pkm || more.some(x => x.id == k?.id) ? 'open' : ''}><summary>其他 ${more.length} 個機加酒</summary>${more.map(x => bunRow(R, x)).join('')}</details>` : ''}
+<div class="opt"><input type="radio" name="p" value="own" id="pkown" ${k?.id == 'own' ? 'checked' : ''} ${o.y > 0 ? '' : 'disabled'}><label for="pkown"><b>用我查到的價格</b></label><b class="r" id="ownt">${oc ? nt(o.y) : ''}</b><span class="m"><small id="ownx">${ownTxt(oc)}</small><span class="calc"><label>每人價格（台幣）<input data-own="y" type="number" min="0" step="100" value="${o.y || ''}"></label><label>含幾晚<input data-own="ng" type="number" min="0" max="6" value="${o.ng ?? 6}"></label></span></span></div>
+<h4>查五月的即時價格</h4><p class="links">${link(p.co, '可樂旅遊')}${p.ez ? link(`https://packages.eztravel.com.tw/roundtrip-TPE-${p.ez}?fromdt=${d0}&enddt=${d1}&dport=&aport=&roomqty=1&passenger=200&ages=&airline=&cabintype=x&direct=false&checkin=&checkout=`, `易遊網（${+d0.slice(4, 6)}/${+d0.slice(6)} 到 ${+d1.slice(4, 6)}/${+d1.slice(6)}）`) : ''}${link('https://tw.trip.com/packages/', 'Trip.com')}${link('https://www.kkday.com/zh-tw/blog/163204/asia-japan-self-guided-tour', 'KKday')}${link('https://www.settour.com.tw/act/gfg/japan/group/index.html', '東南旅遊')}</p><p class="dim">開啟後把人數改成 ${V.ppl} 人、日期改成你要的那幾天，再把查到的價格填在上面。</p>
+${p.r.length ? `<details data-open="pkr" ${open.pkr ? 'open' : ''}><summary>其他參考價（不是五月，或玩不滿七天）</summary><ul class="go">${p.r.map(x => `<li><span>${E(x.n)}<small style="display:block">${E(x.x)} ${link(x.u, '來源')}</small></span><b>${nt(x.y)}</b></li>`).join('')}</ul></details>` : ''}`;
+}
+const ownTxt = c => c ? `每人總花費 ${nt(c.all)}${c.left < 0 ? '，<span class="over">超出上限</span>' : ''}` : '在旅行社網站查到價格後填進來，就會算進總花費。';
+function flyRow(r, a) { const c = cost(r, hotel(r), a, null); return `<label class="opt"><input type="radio" name="a" value="${E(a.key)}" ${!pk(r) && a.key == air(r).key ? 'checked' : ''}><b>${E(a.n)}<span class="est">來回</span>${a.s == 'm' ? '<span class="est">未指定日期</span>' : ''}</b><b class="r">${nt(a.t)}</b><span class="m"><small>桃園和${E((a.ap || r.air.to))}來回，${a.s == 'm' ? '這條航線的中等價位，不是五月報價' : legD(a.d)}</small><small>${a.bag ? `來回票價 ${nt(a.y)}，加來回 20 公斤行李約 ${nt(a.bag)}` : '來回票價，含託運行李'}。每人總花費 ${nt(c.all)}${c.left < 0 ? '，<span class="over">超出上限</span>' : ''} ${link(a.u, '來源')}</small></span></label>` }
+function money(own1) {
+  if (!$('sum') || !R) return; if (!own1) pkgBox(); const c = cost(R), A = airs(R).map(a => a.n.startsWith('長榮航空（松山') ? a : a), n = 5;
+  $('sum').innerHTML = `<p class="big">每人 ${nt(c.all)}</p><p>${left(c)}${c.left > 0 ? '，可以用在吃和買' : ''}</p><p class="dim">${V.ppl} 人合計 ${nt(c.all * V.ppl)}，每人上限 ${nt(V.cap)}</p>${bars(c)}${c.pk ? `<p class="dim">機加酒用${pkS[R.id] == 'own' ? '你填的價格' : '起價'}計算，${pk(R).ng < 6 ? `含 ${pk(R).ng} 晚，另外 ${6 - pk(R).ng} 晚住${E(hotel(R).name)}` : '六晚都含在內'}。</p>` : ''}`;
+  $('fly').innerHTML = `<legend>選來回機票（${A.length} 個選項）</legend><p class="dim">${pk(R) ? '<b>你選了機加酒，機票已經包在套裝裡。</b>點下面任何一個航班，就會改回自己分開訂。' : ''}金額都是每人<b>去程加回程</b>的價格，已含廉航行李費的估計。機票隨時變動，出發前請重查。</p>${A.slice(0, n).map(a => flyRow(R, a)).join('')}${A.length > n ? `<details ${A.slice(n).some(a => a.key == air(R).key) || open.air ? 'open' : ''}><summary>其他 ${A.length - n} 個航班</summary>${A.slice(n).map(a => flyRow(R, a)).join('')}</details>` : ''}<p class="dim" style="margin-top:8px">機場到市區來回約 ${yen(air(R).bus)}${est(R.air.bs)}，已算進交通。</p>`;
   R.hotels.forEach((h, i) => { const x = cost(R, h); $('hp' + i).textContent = yen(night(h)); $('ht' + i).innerHTML = '每人總花費 ' + nt(x.all) + (x.left < 0 ? '，<span class="over">超出上限</span>' : '') });
 }
 function drawExplore() {
@@ -86,6 +104,7 @@ function drawExplore() {
   const ha = R.hotels.map((h, i) => [h, i]).sort((x, y) => night(x[0]) - night(y[0])), hs = ha.filter(([h], i) => i < 6 || h == hotel(R)), hx = ha.filter(x => !hs.includes(x)), hrow = ([h, i]) => `<label class="opt"><input type="radio" name="h" value="${i}" ${h == hotel(R) ? 'checked' : ''}><b>${E(h.name)}</b><b class="r" id="hp${i}"></b><span class="m"><small id="ht${i}"></small><small>${E(h.access)}</small><small lang="ja">${E(h.addr)}</small><small>${E(h.note)}。${link(h.src, '房價來源')}</small><small class="hr">看評論：${link(gmap(h), 'Google')}${link('https://www.tripadvisor.com.tw/Search?q=' + encodeURIComponent(h.ja), 'Tripadvisor')}${link('https://www.booking.com/searchresults.zh-tw.html?ss=' + encodeURIComponent(h.ja), 'Booking.com')}</small></span></label>`;
   $('view').innerHTML = nav + `<h2>${E(R.name)}七天</h2><p>${E(R.air.may)}</p>
 <section class="hotel" aria-label="預算"><div id="sum"></div>${calc()}
+<fieldset class="opts" id="pkg"></fieldset>
 <fieldset class="opts" id="fly"></fieldset>
 <fieldset class="opts"><legend>選飯店</legend><p class="dim">${V.ppl} 人每晚的價格，已加五月緩衝。共 ${R.hotels.length} 家，從便宜排到貴。</p>${hs.map(hrow).join('')}${hx.length ? `<details data-open="hot" ${open.hot ? 'open' : ''}><summary>其他 ${hx.length} 家飯店</summary>${hx.map(hrow).join('')}</details>` : ''}</fieldset></section>
 <div class="tabs" role="group" aria-label="內容">${[['day', '行程'], ['food', '美食'], ['shop', '購物'], ['media', '影片遊記']].map(([k, t]) => `<button data-tab="${k}" aria-pressed="${k == tab}">${t}</button>`).join('')}</div><section class="tab">${VIEW[tab]()}</section>`;
@@ -180,8 +199,8 @@ const touch = p => { T.ed[p.r] = 1 };
 
 /* 行程花費：每人 */
 function tripCost() {
-  const dd = days(), a = T.reg[0], z = T.reg.at(-1), A = air(reg(a)), Z = air(reg(z)), c = { air: a == z ? A.t : A.t / 2 + Z.t / 2, bed: add(T.reg, r => night(hotel(reg(r))) * nights(r)) / V.ppl * V.rate, tix: add(T.ev, e => P[e.id].p?.y || 0) * V.rate, go: 0 };
-  let y = A.bus / 2 + Z.bus / 2 + add(T.reg.slice(1), (r, i) => lk(T.reg[i], r).y); for (const d of dd) y += dayGo(d); c.go = y * V.rate; c.all = add(Object.values(c), x => x); c.left = V.cap - c.all; return c;
+  const dd = days(), a = T.reg[0], z = T.reg.at(-1), A = air(reg(a)), Z = air(reg(z)), k = T.reg.length == 1 ? pk(reg(a)) : null, c = { air: k ? k.t : a == z ? A.t : A.t / 2 + Z.t / 2, bed: add(T.reg, r => night(hotel(reg(r))) * Math.max(0, nights(r) - (k ? k.ng : 0))) / V.ppl * V.rate, tix: add(T.ev, e => P[e.id].p?.y || 0) * V.rate, go: 0 };
+  let y = (k ? reg(a).air.bus : A.bus / 2 + Z.bus / 2) + add(T.reg.slice(1), (r, i) => lk(T.reg[i], r).y); for (const d of dd) y += dayGo(d); c.go = y * V.rate; c.all = add(Object.values(c), x => x); c.pk = !!k; c.left = V.cap - c.all; return c;
 }
 // 當天交通：景點用原本查好的來回車資（同一張票只算一次），餐廳與商場的長距離用估計
 function dayGo(d) {
@@ -224,7 +243,7 @@ function drawPlan() {
   $('view').innerHTML = `<h2>${dd.length} 天 ${T.reg.length} 區</h2><div class="regs">${chips}</div>
 <div class="calc"><label>出發日<input type="date" id="start" value="${T.start}" min="2027-01-10" max="2028-03-31"></label></div>${gw ? '<p class="over">這段日期碰到黃金週，機票和房價會明顯變貴。</p>' : ''}
 <h3>路線</h3>${routeHtml()}
-<div class="tip"><b>每人 ${nt(c.all)}</b>，${left(c)}<details ${open.cost ? 'open' : ''} data-open="cost"><summary>費用明細與設定</summary>${bars(c)}${calc()}<p class="dim">含機票、飯店、門票與交通，不含餐費與購物。要換飯店或航班，到「看各區」裡改。</p></details></div>
+<div class="tip"><b>每人 ${nt(c.all)}</b>，${left(c)}<details ${open.cost ? 'open' : ''} data-open="cost"><summary>費用明細與設定</summary>${bars(c)}${calc()}<p class="dim">含來回機票、飯店、門票與交通，不含餐費與購物。要換飯店、航班或機加酒，到「看各區」裡改。${T.reg.length > 1 && T.reg.some(r => pk(reg(r))) ? '走好幾個區域時，機加酒不會算進來，因為套裝只包一個地方的飯店。' : ''}</p></details></div>
 <div id="calhere"></div>
 ${dayLegs(dd[cd] || dd[0])}
 <div class="filter" role="group" aria-label="篩選">${FL.map(([k, t]) => `<button data-flt="${k}" aria-pressed="${k == flt}">${t}</button>`).join('')}</div>
@@ -549,10 +568,12 @@ document.addEventListener('change', e => {
   const t = e.target, s = t.dataset; if (s.pick) { const o = $('dlg').open; toggle(s.pick); return o && P[s.pick].nb ? $$('#dlg [data-nbof]').forEach(x => x.outerHTML = nbBox(P[x.dataset.nbof], +x.dataset.k)) : undefined }
   if (t.id == 'pkr') { N.pk.r = t.value; return listPick() }
   if (t.name?.startsWith('lk-')) { snap(); T.lk[t.name.slice(3)] = +t.value; T.fx = {}; refit(); return commit(false) } if (s.reg) { snap(); const a = t.checked ? [...T.reg, s.reg] : T.reg.filter(r => r != s.reg); if (!a.length) { T = { ...blank(), start: T.start } } else setReg(a); cd = 0; commit(); $$(`[data-reg="${s.reg}"]`)[0]?.focus(); return }
-  if (t.name == 'h') { pick[R.id] = R.hotels[t.value].ja; save(); money(); drawMap(false) } else if (t.name == 'a') { ap[R.id] = t.value; save(); money(); $$('#fly input').find(x => x.checked)?.focus() }
+  if (t.name == 'h') { pick[R.id] = R.hotels[t.value].ja; save(); money(); drawMap(false) } else if (t.name == 'p') { if (t.value) pkS[R.id] = t.value; else delete pkS[R.id]; save(); money(); $$('#pkg input').find(x => x.checked)?.focus() } else if (t.name == 'a') { ap[R.id] = t.value; delete pkS[R.id]; save(); money(); $$('#fly input').find(x => x.checked)?.focus() }
   else if (t.id == 'start' && /^\d{4}-\d\d-\d\d$/.test(t.value)) { snap(); T.start = t.value; refit(); commit(false) } else if (s.v && mode == 'plan') { open.cost = 1; commit(false) }
 });
-document.addEventListener('input', e => { const s = e.target.dataset, v = +e.target.value; if (s.v) { const k = s.v; if (e.target.value === '' || !(k == 'buf' ? v >= 0 : v > 0)) return; V[k] = k == 'ppl' ? Math.min(20, Math.max(1, Math.round(v))) : v; save(); if (mode == 'explore') money() } if (e.target.id == 'q') search(e.target.value); if (e.target.id == 'pkq') { N.pk.q = e.target.value; listPick() } });
+document.addEventListener('input', e => { const s = e.target.dataset, v = +e.target.value;
+  if (s.own && R) { const o = own[R.id] ||= { ng: 6 }, had = o.y > 0; o[s.own] = s.own == 'ng' ? e.target.value === '' ? 6 : Math.min(6, Math.max(0, Math.round(v))) : Math.max(0, v); const on = o.y > 0, r = $('pkown'); if (s.own == 'y') { if (on && !had) pkS[R.id] = 'own'; if (!on && pkS[R.id] == 'own') delete pkS[R.id] } r.disabled = !on; if (pkS[R.id] == 'own') r.checked = true; else if (!pk(R)) $$('#pkg input[name=p]')[0].checked = true; const c = on ? cost(R, hotel(R), air(R), { t: o.y, ng: o.ng }) : null; $('ownt').textContent = c ? nt(o.y) : ''; $('ownx').innerHTML = ownTxt(c); save(); return money(1) }
+  if (s.v) { const k = s.v; if (e.target.value === '' || !(k == 'buf' ? v >= 0 : v > 0)) return; V[k] = k == 'ppl' ? Math.min(20, Math.max(1, Math.round(v))) : v; save(); if (mode == 'explore') money() } if (e.target.id == 'q') search(e.target.value); if (e.target.id == 'pkq') { N.pk.q = e.target.value; listPick() } });
 document.addEventListener('toggle', e => { if (e.target.dataset?.open) open[e.target.dataset.open] = e.target.open; else if (e.target.closest?.('#fly')) open.air = e.target.open }, true);
 let HIT = [];
 function search(q) {
