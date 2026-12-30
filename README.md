@@ -11,3 +11,4 @@
 - 座標：Wikidata、geolonia/japanese-addresses（CC BY 4.0）
 - 照片：Wikimedia Commons，作者與授權標於網頁各圖下方
 - 地圖程式：MapLibre GL JS（BSD-3-Clause）
+- 連外版的底圖、評分與評論：由 Google 地圖服務即時顯示，未儲存在本專案

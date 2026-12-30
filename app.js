@@ -287,7 +287,7 @@ function openDir(a, b, k) {
   const d = mode == 'plan' ? days()[cd] : null, s = d ? stops(d) : R ? [hotel(R), ...R.days[day - 1].s, hotel(R)] : [], i = s.findIndex((p, j) => j && s[j - 1].id == a && p.id == b);
   if ($('dlg').open) $('dlg').close(); endGo(); wayNo++; N = { a, b, k, list: s, i, r: P[b].c == 'x' ? P[a].r : P[b].r }; $('app').dataset.dir = 1; $('card').hidden = true; $('dir').hidden = false; drawDir(); requestAnimationFrame(() => dirMap(true));
 }
-function closeDir() { if (!N) return; endGo(); N = null; delete $('app').dataset.dir; $('dir').hidden = true; $('dir').innerHTML = ''; $$('#mapbox iframe').forEach(x => x.remove()); JMap.route([]); requestAnimationFrame(() => drawMap()) }
+function closeDir() { if (!N) return; endGo(); N = null; delete $('app').dataset.dir; $('dir').hidden = true; $('dir').innerHTML = ''; $('gme')?.remove(); JMap.route([]); requestAnimationFrame(() => drawMap()) }
 const cur = () => N && Route.ready(N.r) ? (os => os.find(o => o.k == N.k) || os.find(o => o.k == T.mv[N.a + '>' + N.b]?.k && mode == 'plan') || bestWay(os))(ways({ ...P[N.a], r: N.r }, P[N.b])) : null;
 function dirMap(fit) {
   if (!N) return; const a = P[N.a], b = P[N.b], o = cur(); JMap.nb([]); JMap.ways(o ? [] : [{ c: '#1a73e8', p: [a.ll, b.ll] }]); JMap.route(o ? shape(o) : []); JMap.pins([{ id: a.id, ll: a.ll, k: 'h', c: '#1a73e8', t: '起', n: nm(a) }, { id: b.id, ll: b.ll, k: 's', c: '#d0301c', t: '終', n: nm(b) }]);
@@ -308,7 +308,7 @@ async function drawDir() {
   const os = ways({ ...a, r: N.r }, b), o = cur(), y = $('dir').scrollTop, fast = os.length > 1 && Math.min(...os.map(o => o.min)), cheap = os.length > 1 && Math.min(...os.map(perY)), go = [...new Set([a, b].filter(p => p.c == 's').flatMap(p => reg(p.r).days[p.di].go.map(g => `${g.x}${g.y ? '，每人 ' + yen(g.y) : ''}`)))], on = mode == 'plan' && N.i > 0 && T.mv[N.a + '>' + N.b]?.k == o?.k;
   if (o) N.k = o.k;
   $('dir').innerHTML = `${top}${os.length ? `<div class="ms" role="group" aria-label="交通方式">${os.map(m => `<button data-mode-k="${m.k}" aria-pressed="${m == o}"><b>${m.n}</b><span class="t">${dur(m.min)}</span><span>${m.k == 'car' ? `一台 ${yen(m.tot)}${V.ppl > 1 ? `<br><small>每人 ${yen(perY(m))}</small>` : ''}` : m.y ? `每人 ${yen(m.y)}` : '免費'}</span>${m.min === fast ? '<em>最快</em>' : ''}${perY(m) === cheap ? '<em>最省</em>' : ''}</button>`).join('')}</div>
-<div class="acts"><button class="go1" data-act="start">開始導航</button>${mode == 'plan' && N.i > 0 ? `<button data-act="use" aria-pressed="${!!on}">${on ? '已選這個走法' : '用這個走法'}</button>` : ''}${link(gdir(a, b, GM[o.k]), 'Google 地圖', 'btn')}${window.GKEY ? '<button data-act="gm">在這裡看 Google 地圖</button>' : ''}</div>
+<div class="acts"><button class="go1" data-act="start">開始導航</button>${mode == 'plan' && N.i > 0 ? `<button data-act="use" aria-pressed="${!!on}">${on ? '已選這個走法' : '用這個走法'}</button>` : ''}${link(gdir(a, b, GM[o.k]), 'Google 地圖', 'btn')}${window.GKEY ? '<button data-act="gm">在這裡看 Google 路線與時刻</button>' : ''}</div>
 <ol class="legs">${o.legs.map(legLine).join('')}</ol>${o.k == 'car' ? `<p class="dim">依這一區的公定費率估算，沒有算塞車、深夜加成${o.toll ? '，已含高速公路過路費的估計' : ''}。</p>` : o.k == 'bike' ? '<p class="dim">費用以共享單車每 30 分鐘約 ¥165 估算，各地不同，山區或小鎮可能租不到。</p>' : ''}` : km(a.ll, b.ll) < .06 ? '<p>兩個地方在同一棟或隔壁，不用移動。</p>' : `<p>這一段要搭船或長途巴士，街道與電車資料算不出來。</p><div class="acts">${link(gdir(a, b), '用 Google 地圖查班次', 'btn go1')}</div>`}
 ${go.length ? `<h3>行程裡查過的走法</h3><ul class="gox">${go.map(g => `<li>${E(g)}</li>`).join('')}</ul>` : ''}<p class="dim">時間與票價是估計，沒有即時班次、路況、施工與單行道資訊。出發前請點 Google 地圖確認。</p>`;
   $('dir').scrollTop = y;
@@ -322,7 +322,7 @@ function flat(o) {
   }
   const e = P[N.b]; s.push({ ic: '旗', x: `抵達${nm(e)}`, sub: '', p: [e.ll], m: 0, t: 0, z: 17 }); return s;
 }
-function startGo() { const o = cur(); if (!o) return; N.st = flat(o); N.s = 0; $('dir').hidden = true; $('go').hidden = false; $('app').dataset.go = 1; JMap.fit([P[N.a].ll], 16); requestAnimationFrame(() => step(0)); navigator.wakeLock?.request('screen').then(w => N ? N.lock = w : w.release()).catch(() => { }) }
+function startGo() { const o = cur(); if (!o) return; $('gme')?.remove(); N.st = flat(o); N.s = 0; $('dir').hidden = true; $('go').hidden = false; $('app').dataset.go = 1; JMap.fit([P[N.a].ll], 16); requestAnimationFrame(() => step(0)); navigator.wakeLock?.request('screen').then(w => N ? N.lock = w : w.release()).catch(() => { }) }
 const say = t => { if (!N?.voice || !window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; speechSynthesis.speak(u) };
 function step(i, at) {
   if (!N?.st) return; const s = N.st, q = s[i], b = q.p.length > 1 ? Route.brg(q.p[0], q.p.find((p, j) => j && Route.dist(q.p[0], p) > 12) || q.p.at(-1)) : N.b0 || 0, m = add(s.slice(i), x => x.m), t = add(s.slice(i), x => x.t), nx = s[i + 1], neu = N.s != i || !at; N.s = i; N.b0 = b;
@@ -378,9 +378,9 @@ function drawMap(refit = true) {
   if (chip == 'cv') { const h = mode == 'plan' ? hotel(reg(days()[cd].r)) : hotel(R); JMap.fly(h.ll, 15.8) } else JMap.fit(fit.map(p => p.ll), R || mode == 'plan' && T.reg.length ? 14.5 : 7);
 }
 function card(p, poi) {
-  const c = $('card'); sel = p?.id || null; if (!p && !poi) { c.hidden = true; return }
+  const c = $('card'); window.GM?.clear(); sel = p?.id || null; if (!p && !poi) { c.hidden = true; return }
   c.hidden = false; c.className = p?.img ? '' : 'noimg';
-  if (poi) { P.poi = { id: 'poi', n: poi.n, j: poi.n, c: 'x', ll: poi.ll, r: regOf(poi.ll) }; c.innerHTML = `<div><h3>${E(poi.n)}</h3><small>${{ sta: '車站', cv: '超商', dr: '藥妝、藥局', mu: '博物館', te: '寺院', sh: '神社', hi: '古蹟', ma: '商場', ca: '咖啡店', ho: '醫院', fer: '渡輪碼頭', apt: '機場' }[poi.l] || ''}</small></div><div class="act">${link('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(poi.n + ' ' + poi.ll.map(x => x.toFixed(5)).join(',')), 'Google 地圖', 'btn')}<button data-to="poi" class="go1">路線</button></div><button class="x" data-act="card" aria-label="關閉">×</button>`; return }
+  if (poi) { P.poi = { id: 'poi', n: poi.n, j: poi.n, c: 'x', ll: poi.ll, r: regOf(poi.ll) }; c.innerHTML = `<div><h3>${E(poi.n)}</h3><small>${{ sta: '車站', cv: '超商', dr: '藥妝、藥局', mu: '博物館', te: '寺院', sh: '神社', hi: '古蹟', ma: '商場', ca: '咖啡店', ho: '醫院', fer: '渡輪碼頭', apt: '機場' }[poi.l] || ''}</small></div><div class="act">${link(poi.u || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(poi.n + ' ' + poi.ll.map(x => x.toFixed(5)).join(',')), 'Google 地圖', 'btn')}<button data-to="poi" class="go1">路線</button></div><button class="x" data-act="card" aria-label="關閉">×</button>`; return }
   c.innerHTML = `${p.img ? `<img src="${E(p.img)}" alt="">` : ''}<div><h3>${E(p.name || p.n)}</h3><small>${p.c == 'h' ? `${V.ppl} 人每晚 ${yen(night(p))}` : price(p)}</small><br><small>${p.c == 'h' ? E(p.access) : hours(p) + hest(p)}</small></div><div class="act">${p.c == 'h' ? '' : `<button data-toggle="${p.id}">${inT(p.id) ? '移出行程' : '排進行程'}</button><button data-info="${p.id}">詳細</button>`}<button data-to="${p.id}" class="go1">路線</button></div><button class="x" data-act="card" aria-label="關閉">×</button>`;
 }
 function info(id) {
@@ -390,8 +390,8 @@ ${e ? `<div class="form"><label>日期<select id="e-d">${dd.filter(x => x.r == p
 <div class="links"><button data-toggle="${id}" ${e ? '' : 'class="go1"'}>${e ? '移出行程' : '排進行程'}</button><button data-to="${id}">${pv ? `從${E(nm(pv))}過來的路線` : '看路線'}</button>${link(gmap(p), 'Google 地圖', 'btn')}</div>
 ${fig(p, p.c == 'f' ? p.x : '').replace('<figure>', '<figure style="margin-top:14px">')}<p class="price">${price(p)}</p>${p.note ? `<small>${E(p.note)}</small>` : ''}${p.d ? `<p>${E(p.d)}</p>` : p.nb ? '<p class="dim">店家取自公開圖資，沒有價格與營業時間，去之前請在 Google 地圖確認。</p>' : p.c == 'f' ? `<p>${E(p.x)}</p>` : ''}${hl(p)}${p.addr ? `<br><small lang="ja">${E(p.addr)}</small>` : ''}${rvw(p)}
 ${p.c == 's' ? `<p style="margin-top:8px">從市區過去：${r.days[p.di].go.map(g => `${E(g.x)}${g.y ? '，每人 ' + yen(g.y) : ''}${est(g.s)}`).join('；')}</p>` : ''}
-<div class="links">${link(p.web, '官方網站')}${link(p.c == 's' ? p.p.u : p.u, p.c == 's' ? '票價來源' : '資料來源')}${p.nb ? '' : link(yt(p.n + ' ' + city(p.r)), 'YouTube 影片')}${link('https://www.google.com/search?q=' + encodeURIComponent(p.n + ' 遊記 部落格'), '部落格遊記')}</div>${rl(p)}${p.c == 's' ? nbBox(p) : ''}`;
-  if (!$('dlg').open) $('dlg').showModal();
+<div class="links">${link(p.web, '官方網站')}${link(p.c == 's' ? p.p.u : p.u, p.c == 's' ? '票價來源' : '資料來源')}${p.nb ? '' : link(yt(p.n + ' ' + city(p.r)), 'YouTube 影片')}${link('https://www.google.com/search?q=' + encodeURIComponent(p.n + ' 遊記 部落格'), '部落格遊記')}</div>${window.GM?.on ? '<section id="gp"><h4>Google 評分、評論與照片</h4></section>' : ''}${rl(p)}${p.c == 's' ? nbBox(p) : ''}`;
+  if (!$('dlg').open) $('dlg').showModal(); if (window.GM?.on) window.GM.place(p, $('gp'));
   const ch = () => { const [h, m] = $('e-t').value.split(':').map(Number), mm = Math.round(+$('e-m').value); if (isNaN(h) || !(mm >= 15)) return; snap(); e.k = +$('e-d').value; e.t = Math.min(1425, Math.max(H0, h * 60 + m)); e.m = Math.min(720, mm); touch(p); const n = days().find(d => d.r == p.r && d.k == e.k); cd = n.i; commit() };
   if (e) for (const k of ['e-d', 'e-t', 'e-m']) $(k).onchange = ch;
 }
@@ -466,19 +466,20 @@ const ACT = {
   clear() { snap(); T = { ...blank(), start: T.start }; cd = 0; commit(); toast('已清空行程', 1) }, undo() { if (undo) { T = JSON.parse(undo); undo = null; cd = Math.min(cd, Math.max(0, days().length - 1)); $('toast').hidden = true; commit() } },
   dirx: closeDir, swap() { openDir(N.b, N.a, N.k) }, start: startGo, prev() { step(N.s - 1) }, next() { step(N.s + 1) }, gps, voice() { N.voice = !N.voice; step(N.s) }, endgo() { endGo(); $('dir').hidden = false; dirMap(true) },
   use() { const o = cur(), k = N.a + '>' + N.b; snap(); if (T.mv[k]?.k == o.k) delete T.mv[k]; else T.mv[k] = { k: o.k, min: o.min, ...(o.k == 'car' ? { tot: o.tot } : { y: o.y }) }; const on = !!T.mv[k]; commit(false); drawDir(); toast(on ? `這段改成${o.n}，花費已更新` : '已改回原本的估計', 1) },
-  gm() { const f = $$('#mapbox iframe')[0]; if (f) return f.remove(); const x = document.createElement('iframe'); x.title = 'Google 地圖路線'; x.allowFullscreen = true; x.referrerPolicy = 'strict-origin-when-cross-origin'; x.src = `https://www.google.com/maps/embed/v1/directions?key=${encodeURIComponent(window.GKEY)}&origin=${encodeURIComponent(q1(P[N.a]))}&destination=${encodeURIComponent(q1(P[N.b]))}&mode=${GM[N.k]}&language=zh-TW`; $('mapbox').append(x) },
+  gm() { const f = $('gme'); if (f) return f.remove(); const x = document.createElement('iframe'); x.id = 'gme'; x.title = 'Google 地圖路線'; x.allowFullscreen = true; x.referrerPolicy = 'strict-origin-when-cross-origin'; x.src = `https://www.google.com/maps/embed/v1/directions?key=${encodeURIComponent(window.GKEY)}&origin=${encodeURIComponent(q1(P[N.a]))}&destination=${encodeURIComponent(q1(P[N.b]))}&mode=${GM[N.k]}&language=zh-TW`; $('mapbox').append(x) },
   card() { card(null); drawMap(false) }, close() { $('dlg').close() },
   async copy() { const t = planText(); try { await navigator.clipboard.writeText(t); toast('行程文字已複製，可以貼給朋友') } catch { $('dlg').innerHTML = `<button class="x" data-act="close" aria-label="關閉" style="top:12px;right:12px">×</button><h2>行程文字</h2><p class="dim">全選後複製，就能貼給朋友。</p><textarea readonly style="width:100%;height:50vh;font:inherit;font-size:14px;margin-top:10px;background:var(--soft);color:inherit;border:0;border-radius:8px;padding:10px">${E(t)}</textarea>`; $('dlg').showModal(); $$('#dlg textarea')[0].select() } }
 };
 document.addEventListener('click', e => {
   if (Date.now() - justDrag < 250) { e.preventDefault(); return } const v = e.target.closest('[data-ev]'); if (v) return info(v.dataset.ev); if (e.target == $('dlg')) return $('dlg').close(); const b = e.target.closest('button'); if (!b) return; const s = b.dataset;
-  if (s.lgo) return openDir(...s.lgo.split('|')); if (s.to) return dirTo(s.to); if (s.modeK) { N.k = s.modeK; $$('#mapbox iframe').forEach(x => x.remove()); drawDir(); return dirMap(true) }
+  if (s.lgo) return openDir(...s.lgo.split('|')); if (s.to) return dirTo(s.to); if (s.modeK) { N.k = s.modeK; $('gme')?.remove(); drawDir(); return dirMap(true) }
   if (s.seg) { const i = N.i + +s.seg, l = N.list; return openDir(l[i - 1].id, l[i].id) } if (s.dgo) { cd = +s.dgo; commit(false); const l = stops(days()[cd]); return openDir(l[0].id, l[1].id) }
   if (s.nbm) { open['nb' + s.nbm] = 1; $$(`[data-nbof="${s.nbm}"]`).forEach(x => x.outerHTML = nbBox(P[s.nbm], +x.dataset.k)); return }
   if ('go' in s) go(s.go); else if (s.mode) s.mode == 'plan' ? go('plan') : go(''); else if (s.act) ACT[s.act]?.(); else if (s.info) { if ($('dlg').open) $('dlg').close(); info(s.info); if (JMap.ok && P[s.info]) { sel = s.info; drawMap(false); JMap.fly(P[s.info].ll, 14.5) } }
   else if (s.toggle) { const o = $('dlg').open; toggle(s.toggle); if (o) inT(s.toggle) ? info(s.toggle) : $('dlg').close() } else if (s.chip) { chip = s.chip; drawMap() } else if (s.flt) { flt = s.flt; list() } else if (s.more) { open[s.more] = 1; list() }
   else if (s.set) { snap(); T.man = 0; T.ed = {}; setReg(s.set.split(','), 6); cd = 0; commit() } else if (s.n) { const [r, n] = s.n.split(':'); snap(); T.n[r] = Math.max(1, nights(r) + +n); refit(); cd = Math.min(cd, days().length - 1); commit() } else if (s.up) { snap(); const i = +s.up, a = T.reg.slice();[a[i - 1], a[i]] = [a[i], a[i - 1]]; T.reg = a; T.man = 1; T.fx = {}; refit(); commit() }
   else if (s.cd) { cd = +s.cd; chip = 'day'; commit(); if (innerWidth >= 900) $('sec-' + days()[cd].r)?.scrollIntoView({ block: 'start' }) } else if (s.arr) { snap(); const d = days()[+s.arr]; arrange(d); T.ed[d.r] = 1; cd = d.i; commit(); toast(`第 ${d.i + 1} 天重排好了`, 1) }
+  else if (s.gs) { $('hits').hidden = true; $('q').value = ''; window.GM.search(s.gs) }
   else if (s.hit) { const [t, i] = [s.hit[0], s.hit.slice(2)]; $('hits').hidden = true; $('q').value = ''; if (t == 'p') { const p = P[i]; sel = i; if (mode == 'explore' && R?.id != p.r) go(p.r); setTimeout(() => { sel = i; drawMap(false); card(p); JMap.fly(p.ll, 15.5) }, 60) } else { const h = HIT[+i]; card(null, h); JMap.fly(h.ll, 15.8) } }
   else if (b.getAttribute('aria-pressed') == 'true') return; else if (s.tab) keep(() => go(R.id, s.tab)); else if (s.day) { const x = b.parentNode.scrollLeft; keep(() => go(R.id, +s.day)); requestAnimationFrame(() => { const q = $$('.days')[0]; if (q) q.scrollLeft = x }) }
 });
@@ -496,7 +497,7 @@ let HIT = [];
 function search(q) {
   const s = q.trim().toLowerCase(), u = $('hits'); if (!s) { u.hidden = true; return } const cur = R?.id || days()[cd]?.r, m = p => (p.n + (p.name || '') + (p.j || '') + (p.ja || '')).toLowerCase().includes(s);
   const a = Object.values(P).filter(p => p.c != 'x' && m(p)).sort((x, y) => (y.r == cur) - (x.r == cur) || !!x.nb - !!y.nb).slice(0, 7); HIT = JMap.search(s).slice(0, 10 - a.length);
-  u.innerHTML = a.map(p => `<li><button data-hit="p:${p.id}"><span>${E(p.name || p.n)}</span><span class="dim">${E(city(p.r))}${KN[p.c]}</span></button></li>`).join('') + HIT.map((h, i) => `<li><button data-hit="o:${i}"><span>${E(h.n)}</span><span class="dim">${h.l == 'sta' ? '車站' : '周邊'}</span></button></li>`).join('') || '<li style="padding:8px 18px">找不到，換個關鍵字試試。</li>'; u.hidden = false;
+  u.innerHTML = a.map(p => `<li><button data-hit="p:${p.id}"><span>${E(p.name || p.n)}</span><span class="dim">${E(city(p.r))}${KN[p.c]}</span></button></li>`).join('') + HIT.map((h, i) => `<li><button data-hit="o:${i}"><span>${E(h.n)}</span><span class="dim">${h.l == 'sta' ? '車站' : '周邊'}</span></button></li>`).join('') || '<li style="padding:8px 18px">找不到，換個關鍵字試試。</li>'; if (window.GM?.on) u.insertAdjacentHTML('beforeend', `<li><button data-gs="${E(q.trim())}"><span>在 Google 找「${E(q.trim())}」</span><span class="dim">附近所有店家</span></button></li>`); u.hidden = false;
 }
 $('q').addEventListener('keydown', e => { if (e.key == 'Escape') $('hits').hidden = true; if (e.key == 'Enter') $$('#hits button')[0]?.click() }); document.addEventListener('pointerdown', e => { if (!e.target.closest('.top')) $('hits').hidden = true });
 $('tilt').onclick = () => $('tilt').setAttribute('aria-pressed', JMap.tilt());

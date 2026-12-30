@@ -105,7 +105,7 @@ const JMap = (() => {
     try { cb.busy?.(true); if (!cache[id]) cache[id] = toGeo(await load(id)); if (want == id) show(id) } catch (e) { console.error(e) } finally { if (want == id) want = ''; cb.busy?.(false) }
   }
   return {
-    KIND, isDark, get ok() { return !dead }, get zoom() { return map?.getZoom() },
+    KIND, isDark, icon, get ok() { return !dead }, get zoom() { return map?.getZoom() },
     init(el, o) {
       ({ box, load } = o); jp = o.jp; all = o.all; Object.assign(cb, o.on);
       try {
