@@ -324,18 +324,23 @@ function step(i, at) {
   JMap.now(q.p); JMap.me(at?.ll || q.p[0], b); JMap.cam(at?.ll || q.p[0], b, q.z); if (neu) say(q.x + (q.sub ? '，' + q.sub : q.m ? '，' + Route.fm(q.m) : ''));
 }
 function endGo() { if (!N) return; if (N.gps != null) navigator.geolocation.clearWatch(N.gps); N.lock?.release?.().catch(() => { }); window.speechSynthesis?.cancel(); N.st = null; N.gps = null; $('go').hidden = true; $('go').innerHTML = ''; delete $('app').dataset.go; JMap.now(null); JMap.me(null) }
+// 拿不到定位時說明原因：被所在平台擋住、下載檔、沒給權限、收不到訊號
+const geoMsg = (e, x = '請用上一步、下一步') => window.top != window.self ? '這個平台不開放網頁定位，' + x : location.protocol == 'file:' ? '下載檔拿不到定位，' + x : !e || e.code == 1 ? '還沒允許定位。請到手機設定打開瀏覽器的定位權限，再重新整理' : '暫時收不到定位訊號，請到窗邊或戶外再按一次「跟著定位」';
 // 定位跟隨：找離目前位置最近的一步；偏離 80 公尺以上就從現在的位置重新計算
 function gps() {
   if (N.gps != null) { navigator.geolocation.clearWatch(N.gps); N.gps = null; N.msg = ''; return step(N.s) }
-  const no = () => { if (!N) return; if (N.gps != null) navigator.geolocation?.clearWatch(N.gps); N.gps = null; toast('這裡拿不到定位，請用上一步、下一步'); if (N.st) step(N.s) }; if (!navigator.geolocation) return no();
-  N.gps = navigator.geolocation.watchPosition(async e => {
-    if (!N?.st) return; const ll = [e.coords.latitude, e.coords.longitude]; if (km(ll, P[N.b].ll) > 80) { no(); return toast('你目前不在這一區，請用上一步、下一步預覽') }
+  let got = 0; const geo = navigator.geolocation, stop = m => { if (!N) return; if (N.gps != null) geo?.clearWatch(N.gps); N.gps = null; N.msg = ''; toast(m); if (N.st) step(N.s) }; if (!geo) return stop(geoMsg());
+  const on = async e => {
+    if (!N?.st) return; got = 1; const ll = [e.coords.latitude, e.coords.longitude]; if (km(ll, P[N.b].ll) > 80) return stop('你目前不在這一區，請用上一步、下一步預覽');
     let best = null; N.st.forEach((s, i) => { if (i < N.s) return; let left = s.m, d = 1e9, l = 0; s.p.forEach((p, j) => { if (!j) { const x = Route.dist(ll, p); if (x < d) { d = x; left = s.m } return } const a = s.p[j - 1], L = Route.dist(a, p), k = Math.cos(a[0] * Math.PI / 180), y = p[0] - a[0], x = (p[1] - a[1]) * k, q = y * y + x * x, t = q ? Math.max(0, Math.min(1, ((ll[0] - a[0]) * y + (ll[1] - a[1]) * k * x) / q)) : 0, z = Route.dist(ll, [a[0] + y * t, a[1] + (p[1] - a[1]) * t]); if (z < d) { d = z; left = s.m - l - L * t } l += L }); if (!best || d < best.d - 6) best = { i, d, left: Math.max(0, left) } });
     N.msg = ''; if (best.d > 80 && e.coords.accuracy < 60 && Date.now() - (N.re || 0) > 15000 && !['shin', 'rail', 'bus'].includes(N.k)) { N.re = Date.now(); P.me = { id: 'me', n: '我的位置', j: '我的位置', c: 'x', r: N.r, ll }; N.a = 'me'; const o = cur(); if (o) { N.st = flat(o); N.s = 0; N.msg = '已重新規劃路線'; dirMap(false); return step(0, { ll }) } }
     step(best.i, { ll, left: best.left });
-  }, no, { enableHighAccuracy: true, maximumAge: 2000, timeout: 12000 }); step(N.s);
+  };
+  // 沒給權限就停；精準定位逾時先改用一般定位再試；已經定位過的，短暫收不到訊號不中斷
+  const bad = hi => e => { if (!N?.st) return; if (e.code == 1) return stop(geoMsg(e)); if (got) return; if (!hi) return stop(geoMsg(e)); geo.clearWatch(N.gps); N.gps = geo.watchPosition(on, bad(0), { maximumAge: 60000, timeout: 20000 }) };
+  N.msg = '定位中'; N.gps = geo.watchPosition(on, bad(1), { enableHighAccuracy: true, maximumAge: 2000, timeout: 12000 }); step(N.s);
 }
-const locate = (side) => navigator.geolocation.getCurrentPosition(e => { if (!N) return; const ll = [e.coords.latitude, e.coords.longitude]; if (km(ll, hotel(reg(N.r)).ll) > 200) { toast(`你目前不在${city(N.r)}附近`); return drawDir() } P.me = { id: 'me', n: '我的位置', j: '我的位置', c: 'x', r: N.r, ll }; openDir(side == 'a' ? 'me' : N.a, side == 'b' ? 'me' : N.b) }, () => { toast('這裡拿不到定位，請從清單選起點'); if (N) drawDir() }, { timeout: 12000 });
+const locate = (side) => !navigator.geolocation ? (toast(geoMsg(null, '請從清單選地點')), drawDir()) : navigator.geolocation.getCurrentPosition(e => { if (!N) return; const ll = [e.coords.latitude, e.coords.longitude]; if (km(ll, hotel(reg(N.r)).ll) > 200) { toast(`你目前不在${city(N.r)}附近`); return drawDir() } P.me = { id: 'me', n: '我的位置', j: '我的位置', c: 'x', r: N.r, ll }; openDir(side == 'a' ? 'me' : N.a, side == 'b' ? 'me' : N.b) }, e => { toast(e.code == 1 ? geoMsg(e, '請從清單選地點') : '暫時收不到定位訊號，請從清單選地點'); if (N) drawDir() }, { maximumAge: 60000, timeout: 20000 });
 // 從哪裡出發：行程裡的上一站，沒有就用飯店
 function dirTo(id) {
   const p = P[id], s = mode == 'plan' ? stops(days().find(d => T.ev.some(e => e.id == id && d.r == p.r && e.k == d.k)) || days()[cd]) : R ? [hotel(R), ...R.days[day - 1].s] : [], i = s.findIndex((x, j) => j && x.id == id); if (mode == 'plan' && i > 0) cd = days().find(d => T.ev.some(e => e.id == id && d.r == p.r && e.k == d.k)).i;
